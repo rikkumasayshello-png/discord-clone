@@ -1,0 +1,464 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --dc-font-scale: 1;
+  --dc-radius: 8px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: #313338;
+  color: #dbdee1;
+  font-family: 'gg sans', Whitney, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(88, 101, 242, 0.45);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+textarea {
+  outline: none;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* Scrollbars — thin, dark, Discord-like */
+.dc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #1a1b1e transparent;
+}
+.dc-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.dc-scroll::-webkit-scrollbar-thumb {
+  background: #1a1b1e;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.dc-scroll::-webkit-scrollbar-thumb:hover {
+  background: #111214;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+.dc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dc-scroll-thin::-webkit-scrollbar {
+  width: 4px;
+}
+.dc-scroll-thin::-webkit-scrollbar-thumb {
+  background: #1a1b1e;
+  border: 0;
+}
+.dc-no-scrollbar {
+  scrollbar-width: none;
+}
+.dc-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Blurple focus ring */
+.dc-focus:focus-visible {
+  outline: 2px solid #00a8fc;
+  outline-offset: 1px;
+}
+
+/* Mention highlight */
+.dc-mention {
+  background: rgba(88, 101, 242, 0.3);
+  color: #c9cdfb;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 500;
+  transition: background-color 0.1s ease;
+}
+.dc-mention:hover {
+  background: #5865f2;
+  color: #fff;
+}
+.dc-mention-me {
+  background: rgba(240, 178, 50, 0.22);
+  color: #f7d38a;
+}
+.dc-mention-me:hover {
+  background: #f0b232;
+  color: #232428;
+}
+
+/* Spoiler */
+.dc-spoiler {
+  background: #4e5058;
+  border-radius: 4px;
+  color: transparent;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.dc-spoiler * {
+  visibility: hidden;
+}
+.dc-spoiler-open {
+  background: rgba(78, 80, 88, 0.45);
+  color: inherit;
+}
+.dc-spoiler-open * {
+  visibility: visible;
+}
+
+/* Code blocks */
+.dc-code-inline {
+  background: #2b2d31;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-family: Consolas, 'Andale Mono WT', 'Andale Mono', Menlo, Monaco, 'Courier New', monospace;
+  font-size: 0.85em;
+  color: #e3e5e8;
+}
+.dc-pre {
+  background: #2b2d31;
+  border: 1px solid #1e1f22;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin: 6px 0;
+  overflow-x: auto;
+  font-family: Consolas, 'Andale Mono WT', 'Andale Mono', Menlo, Monaco, 'Courier New', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.3rem;
+  color: #dbdee1;
+  max-width: 100%;
+}
+.dc-pre code {
+  white-space: pre;
+}
+
+/* highlight.js tokens (Discord-ish palette) */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: #c678dd;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: #98c379;
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: #d19a66;
+}
+.hljs-title,
+.hljs-section,
+.hljs-title.function_ {
+  color: #61afef;
+}
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-built_in {
+  color: #e5c07b;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #7f848e;
+  font-style: italic;
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr {
+  color: #e06c75;
+}
+.hljs-meta {
+  color: #61afef;
+}
+
+/* Typing dots */
+.dc-typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #949ba4;
+  animation: dc-typing 1.2s ease-in-out infinite;
+}
+
+/* Message hover actions */
+.dc-msg .dc-msg-actions {
+  opacity: 0;
+  pointer-events: none;
+}
+.dc-msg:hover .dc-msg-actions,
+.dc-msg:focus-within .dc-msg-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Tooltip (pure CSS via data-tip) */
+.dc-tip {
+  position: relative;
+}
+.dc-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%) translateY(-2px);
+  background: #111214;
+  color: #dbdee1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 6px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 60;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.24);
+  transition: opacity 0.08s ease 0.25s, transform 0.08s ease 0.25s;
+}
+.dc-tip:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.dc-tip-top::after {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.dc-tip-right::after {
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.dc-tip-right:hover::after {
+  transform: translateY(-50%);
+}
+
+/* Avatar status mask */
+.dc-status-ring {
+  box-shadow: 0 0 0 3px var(--ring-color, #2b2d31);
+}
+
+/* Text input base */
+.dc-input {
+  background: #1e1f22;
+  color: #dbdee1;
+  border-radius: 3px;
+  padding: 10px;
+  font-size: 14px;
+  width: 100%;
+  border: 1px solid transparent;
+  transition: border-color 0.1s ease;
+}
+.dc-input:focus {
+  border-color: #5865f2;
+}
+.dc-input::placeholder {
+  color: #6d6f78;
+}
+
+/* Primary / danger / secondary buttons */
+.dc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px 16px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.dc-btn-primary {
+  background: #5865f2;
+  color: #fff;
+}
+.dc-btn-primary:hover {
+  background: #4752c4;
+}
+.dc-btn-primary:active {
+  background: #3c45a5;
+}
+.dc-btn-danger {
+  background: #da373c;
+  color: #fff;
+}
+.dc-btn-danger:hover {
+  background: #a12828;
+}
+.dc-btn-secondary {
+  background: #4e5058;
+  color: #fff;
+}
+.dc-btn-secondary:hover {
+  background: #6d6f78;
+}
+.dc-btn-ghost {
+  background: transparent;
+  color: #dbdee1;
+}
+.dc-btn-ghost:hover {
+  background: rgba(78, 80, 88, 0.3);
+}
+
+/* Voice speaking ring */
+@keyframes dc-speaking {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 165, 90, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(35, 165, 90, 0);
+  }
+}
+.dc-speaking {
+  animation: dc-speaking 1.2s ease-out infinite;
+  border-radius: 9999px;
+}
+
+/* Subtle custom range slider */
+input[type='range'].dc-range {
+  -webkit-appearance: none;
+  height: 8px;
+  border-radius: 4px;
+  background: #4e5058;
+  outline: none;
+}
+input[type='range'].dc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 6px solid #5865f2;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Light theme overrides (used when user selects Light or Sync + light OS) */
+.theme-light {
+  color-scheme: light;
+}
+.theme-light body {
+  background: #ffffff;
+  color: #313338;
+}
+.theme-light .bg-dc-chat,
+.theme-light .bg-dc-modal {
+  background-color: #ffffff;
+}
+.theme-light .bg-dc-channel,
+.theme-light .bg-dc-sidebar {
+  background-color: #f2f3f5;
+}
+.theme-light .bg-dc-rail {
+  background-color: #e3e5e8;
+}
+.theme-light .bg-dc-member {
+  background-color: #f2f3f5;
+}
+.theme-light .bg-dc-chatInput,
+.theme-light .bg-dc-inputBg {
+  background-color: #ebedef;
+}
+.theme-light .bg-dc-channelHover:hover,
+.theme-light .hover\:bg-dc-channelHover:hover {
+  background-color: #ebedef;
+}
+.theme-light .bg-dc-channelActive,
+.theme-light .active\:bg-dc-channelActive:active {
+  background-color: #d7d9dc;
+}
+.theme-light .border-dc-divider {
+  border-color: #dcdee1;
+}
+.theme-light .text-dc-header,
+.theme-light .text-dc-text {
+  color: #313338;
+}
+.theme-light .text-dc-textMuted {
+  color: #5c5e66;
+}
+.theme-light .dc-input {
+  background: #e3e5e8;
+  color: #313338;
+}
+.theme-light .dc-pre,
+.theme-light .dc-code-inline {
+  background: #f2f3f5;
+  border-color: #dcdee1;
+  color: #313338;
+}
+.theme-light .bg-dc-embed {
+  background-color: #f2f3f5;
+}
+.theme-light .dc-mention {
+  background: rgba(88, 101, 242, 0.15);
+  color: #4752c4;
+}
+
+/* Reduced motion */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Mobile tweaks */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .dc-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dc-safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Highlight animation for jump-to-message */
+@keyframes dc-highlight {
+  0% {
+    background-color: rgba(88, 101, 242, 0.25);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.dc-jump-highlight {
+  animation: dc-highlight 1.6s ease-out;
+}

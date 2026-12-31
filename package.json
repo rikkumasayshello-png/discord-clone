@@ -1,0 +1,33 @@
+{
+  "name": "discord-clone",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A pixel-accurate, feature-complete Discord replica (web + mobile + realtime API + SFU voice).",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @discord-clone/api",
+    "dev:web": "npm run dev -w @discord-clone/web",
+    "build": "npm run build -w @discord-clone/shared && npm run build -w @discord-clone/api && npm run build -w @discord-clone/web",
+    "start": "npm run start -w @discord-clone/api",
+    "db:generate": "prisma generate --schema apps/api/prisma/schema.prisma",
+    "db:push": "prisma db push --schema apps/api/prisma/schema.prisma --skip-generate",
+    "db:migrate": "prisma migrate deploy --schema apps/api/prisma/schema.prisma",
+    "db:migrate:dev": "prisma migrate dev --schema apps/api/prisma/schema.prisma",
+    "db:seed": "npm run db:seed -w @discord-clone/api",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium",
+    "typecheck": "npm run typecheck -w @discord-clone/shared && npm run typecheck -w @discord-clone/api && npm run typecheck -w @discord-clone/web"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

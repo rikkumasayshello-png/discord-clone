@@ -1,0 +1,495 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id
+  username          String    @unique
+  discriminator     String    @default("0")
+  email             String    @unique
+  passwordHash      String?
+  globalName        String?
+  avatar            String?
+  banner            String?
+  accentColor       String?
+  bio               String?
+  pronouns          String?
+  bot               Boolean   @default(false)
+  system            Boolean   @default(false)
+  badges            String[]  @default([])
+  nitro             Boolean   @default(false)
+  verified          Boolean   @default(true)
+  mfaEnabled        Boolean   @default(false)
+  mfaSecret         String?
+  mfaBackupCodes    String[]  @default([])
+  locale            String    @default("en-US")
+  theme             String    @default("dark")
+  messageDisplay    String    @default("cozy")
+  fontScale         Float     @default(1)
+  developerMode     Boolean   @default(false)
+  reducedMotion     Boolean   @default(false)
+  syncAcrossDevices Boolean   @default(true)
+  showMemberList    Boolean   @default(true)
+  showAvatars       Boolean   @default(true)
+  settings          Json      @default("{}")
+  connectedAccounts Json      @default("[]")
+  createdAt         DateTime  @default(now())
+
+  sessions              Session[]
+  oauthAccounts         OAuthAccount[]
+  memberships           GuildMember[]
+  memberRoles           MemberRole[]
+  messages              Message[]             @relation("MessageAuthor")
+  reactions             Reaction[]
+  ownedGuilds           Guild[]               @relation("GuildOwner")
+  ownedChannels         Channel[]             @relation("ChannelOwner")
+  channelRecipients     ChannelRecipient[]
+  readStates            ReadState[]
+  relationshipsFrom     Relationship[]        @relation("RelFrom")
+  relationshipsTo       Relationship[]        @relation("RelTo")
+  invites               Invite[]
+  emojis                Emoji[]
+  stickers              Sticker[]
+  sounds                SoundboardSound[]
+  auditLogs             AuditLog[]            @relation("AuditActor")
+  bans                  Ban[]                 @relation("BanUser")
+  bansIssued            Ban[]                 @relation("BanModerator")
+  automodRules          AutomodRule[]
+  threadMembers         ThreadMember[]
+  scheduledMessages     ScheduledMessage[]
+  pushSubscriptions     PushSubscription[]
+  notificationSettings  NotificationSetting[]
+  attachments           Attachment[]
+}
+
+model Session {
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshHash  String   @unique
+  device       String   @default("Unknown device")
+  os           String   @default("Unknown OS")
+  browser      String   @default("Unknown browser")
+  ip           String   @default("")
+  location     String   @default("")
+  createdAt    DateTime @default(now())
+  lastSeenAt   DateTime @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+}
+
+model OAuthAccount {
+  id         String  @id
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider   String
+  providerId String
+  email      String?
+  name       String?
+  createdAt  DateTime @default(now())
+  @@unique([provider, providerId])
+}
+
+model Guild {
+  id                          String   @id
+  name                        String
+  icon                        String?
+  banner                      String?
+  splash                      String?
+  description                 String?
+  ownerId                     String
+  owner                       User     @relation("GuildOwner", fields: [ownerId], references: [id])
+  systemChannelId             String?
+  rulesChannelId              String?
+  afkChannelId                String?
+  afkTimeout                  Int      @default(300)
+  verificationLevel           Int      @default(0)
+  defaultMessageNotifications Int      @default(0)
+  explicitContentFilter       Int      @default(0)
+  mfaLevel                    Int      @default(0)
+  premiumTier                 Int      @default(0)
+  preferredLocale             String   @default("en-US")
+  vanityUrlCode               String?  @unique
+  discoverySplash             String?
+  features                    String[] @default([])
+  welcomeScreen               Json?
+  systemChannelFlags          Int      @default(0)
+  template                    String?
+  createdAt                   DateTime @default(now())
+
+  channels      Channel[]
+  roles         Role[]
+  members       GuildMember[]
+  invites       Invite[]
+  emojis        Emoji[]
+  stickers      Sticker[]
+  sounds        SoundboardSound[]
+  auditLogs     AuditLog[]
+  bans          Ban[]
+  automodRules  AutomodRule[]
+  notifications NotificationSetting[]
+}
+
+model GuildMember {
+  id                          String    @id
+  guildId                     String
+  guild                       Guild     @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId                      String
+  user                        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nick                        String?
+  avatar                      String?
+  banner                      String?
+  joinedAt                    DateTime  @default(now())
+  premiumSince                DateTime?
+  deaf                        Boolean   @default(false)
+  mute                        Boolean   @default(false)
+  pending                     Boolean   @default(false)
+  communicationDisabledUntil  DateTime?
+  roles                       MemberRole[]
+  @@unique([guildId, userId])
+}
+
+model Role {
+  id           String       @id
+  guildId      String
+  guild        Guild        @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name         String
+  color        String?
+  hoist        Boolean      @default(false)
+  mentionable  Boolean      @default(false)
+  permissions  BigInt       @default(0)
+  position     Int          @default(0)
+  icon         String?
+  unicodeEmoji String?
+  managed      Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  members      MemberRole[]
+  @@index([guildId, position])
+}
+
+model MemberRole {
+  id       String      @id
+  guildId  String
+  userId   String
+  roleId   String
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guild    GuildMember @relation(fields: [guildId, userId], references: [guildId, userId], onDelete: Cascade)
+  role     Role        @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  @@unique([guildId, userId, roleId])
+  @@index([roleId])
+}
+
+model Channel {
+  id                           String    @id
+  guildId                      String?
+  guild                        Guild?    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  type                         Int       @default(0)
+  name                         String?
+  topic                        String?
+  position                     Int       @default(0)
+  parentId                     String?
+  parent                       Channel?  @relation("ChannelParent", fields: [parentId], references: [id], onDelete: SetNull)
+  children                     Channel[] @relation("ChannelParent")
+  nsfw                         Boolean   @default(false)
+  rateLimitPerUser             Int       @default(0)
+  bitrate                      Int?
+  userLimit                    Int?
+  rtcRegion                    String?
+  videoQualityMode             Int?
+  lastMessageId                String?
+  defaultAutoArchiveDuration   Int?
+  flags                        Int       @default(0)
+  defaultThreadRateLimitPerUser Int?
+  availableTags                Json?
+  defaultSortOrder             Int?
+  defaultForumLayout           Int?
+  locked                       Boolean   @default(false)
+  icon                         String?
+  ownerId                      String?
+  owner                        User?     @relation("ChannelOwner", fields: [ownerId], references: [id])
+  createdAt                    DateTime  @default(now())
+
+  overwrites   PermissionOverwrite[]
+  messages     Message[]
+  recipients   ChannelRecipient[]
+  threadMembers ThreadMember[]
+  readStates   ReadState[]
+  invites      Invite[]
+  scheduledMessages ScheduledMessage[]
+  notifications NotificationSetting[]
+  threadsFrom  Message[]   @relation("MessageThread")
+}
+
+model ChannelRecipient {
+  id        String  @id
+  channelId String
+  channel   Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([channelId, userId])
+}
+
+model PermissionOverwrite {
+  id         String  @id
+  channelId  String
+  channel    Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  targetType String
+  targetId   String
+  allow      BigInt  @default(0)
+  deny       BigInt  @default(0)
+  @@unique([channelId, targetType, targetId])
+}
+
+model ThreadMember {
+  id        String   @id
+  threadId  String
+  thread    Channel  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime @default(now())
+  flags     Int      @default(0)
+  muted     Boolean  @default(false)
+  @@unique([threadId, userId])
+}
+
+model Message {
+  id                String     @id
+  channelId         String
+  channel           Channel    @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  guildId           String?
+  authorId          String
+  author            User       @relation("MessageAuthor", fields: [authorId], references: [id])
+  memberNick        String?
+  memberAvatar      String?
+  content           String     @default("")
+  tts               Boolean    @default(false)
+  mentionEveryone   Boolean    @default(false)
+  mentions          String[]   @default([])
+  mentionRoles      String[]   @default([])
+  mentionChannels   String[]   @default([])
+  embeds            Json       @default("[]")
+  pinned            Boolean    @default(false)
+  type              Int        @default(0)
+  flags             Int        @default(0)
+  editedTimestamp   DateTime?
+  referencedMessageId String?
+  referencedMessage Message?   @relation("MessageReply", fields: [referencedMessageId], references: [id], onDelete: SetNull)
+  replies           Message[]  @relation("MessageReply")
+  threadId          String?
+  thread            Channel?   @relation("MessageThread", fields: [threadId], references: [id], onDelete: SetNull)
+  interaction       Json?
+  poll              Json?
+  deleted           Boolean    @default(false)
+  createdAt         DateTime   @default(now())
+
+  attachments Attachment[]
+  reactions   Reaction[]
+  scheduledFor DateTime?
+
+  @@index([channelId, createdAt])
+  @@index([guildId])
+}
+
+model Attachment {
+  id          String   @id
+  messageId   String?
+  message     Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  uploaderId  String?
+  uploader    User?    @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  filename    String
+  contentType String?
+  size        Int
+  url         String
+  width       Int?
+  height      Int?
+  spoiler     Boolean  @default(false)
+  description String?
+  createdAt   DateTime @default(now())
+  @@index([messageId])
+}
+
+model Reaction {
+  id         String  @id
+  messageId  String
+  message    Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emojiId    String?
+  emojiName  String
+  animated   Boolean @default(false)
+  createdAt  DateTime @default(now())
+  @@unique([messageId, userId, emojiName, emojiId])
+}
+
+model ReadState {
+  id            String   @id
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channelId     String
+  channel       Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  lastMessageId String?
+  mentionCount  Int      @default(0)
+  muted         Boolean  @default(false)
+  lastPinTime   DateTime?
+  updatedAt     DateTime @updatedAt
+  @@unique([userId, channelId])
+}
+
+model Relationship {
+  id        String   @id
+  fromId    String
+  from      User     @relation("RelFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User     @relation("RelTo", fields: [toId], references: [id], onDelete: Cascade)
+  type      Int
+  createdAt DateTime @default(now())
+  @@unique([fromId, toId])
+}
+
+model Invite {
+  id        String   @id
+  code      String   @unique
+  guildId   String?
+  guild     Guild?   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId String?
+  channel   Channel? @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  inviterId String?
+  inviter   User?    @relation(fields: [inviterId], references: [id], onDelete: SetNull)
+  uses      Int      @default(0)
+  maxUses   Int      @default(0)
+  maxAge    Int      @default(86400)
+  temporary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+}
+
+model Emoji {
+  id        String   @id
+  guildId   String
+  guild     Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name      String
+  animated  Boolean  @default(false)
+  url       String?
+  creatorId String?
+  creator   User?    @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model Sticker {
+  id          String   @id
+  guildId     String
+  guild       Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  format      String   @default("png")
+  url         String?
+  creatorId   String?
+  creator     User?    @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}
+
+model SoundboardSound {
+  id        String   @id
+  guildId   String?
+  guild     Guild?   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name      String
+  url       String?
+  emoji     String?
+  volume    Float    @default(1)
+  creatorId String?
+  creator   User?    @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id
+  guildId    String
+  guild      Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  actionType Int
+  targetId   String?
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  reason     String?
+  changes    Json     @default("[]")
+  options    Json?
+  createdAt  DateTime @default(now())
+  @@index([guildId, createdAt])
+}
+
+model Ban {
+  id          String   @id
+  guildId     String
+  guild       Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation("BanUser", fields: [userId], references: [id], onDelete: Cascade)
+  reason      String?
+  moderatorId String?
+  moderator   User?    @relation("BanModerator", fields: [moderatorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  @@unique([guildId, userId])
+}
+
+model AutomodRule {
+  id               String   @id
+  guildId          String
+  guild            Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  name             String
+  eventType        Int      @default(1)
+  triggerType      Int
+  triggerMetadata  Json     @default("{}")
+  actions          Json     @default("[]")
+  enabled          Boolean  @default(true)
+  exemptRoles      String[] @default([])
+  exemptChannels   String[] @default([])
+  creatorId        String?
+  creator          User?    @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  createdAt        DateTime @default(now())
+}
+
+model ScheduledMessage {
+  id           String    @id
+  channelId    String
+  channel      Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content      String
+  attachments  Json      @default("[]")
+  scheduledFor DateTime
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  @@index([scheduledFor])
+}
+
+model PushSubscription {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  keys      Json
+  createdAt DateTime @default(now())
+}
+
+model NotificationSetting {
+  id          String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scopeType   String
+  scopeId     String
+  level       Int      @default(0)
+  muted       Boolean  @default(false)
+  mobilePush  Boolean  @default(true)
+  suppressEveryone Boolean @default(false)
+  suppressRoles    Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  guildId     String?
+  guild       Guild?   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId   String?
+  channel     Channel? @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  @@unique([userId, scopeType, scopeId])
+}

@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# builds
+dist/
+build/
+*.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs
+logs/
+*.log
+npm-debug.log*
+
+# uploads / local storage
+apps/api/uploads/
+uploads/
+
+# testing
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# capacitor native projects (generated with `npx cap add ios|android`)
+apps/mobile/ios/
+apps/mobile/android/
