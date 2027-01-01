@@ -41,7 +41,7 @@ cp .env.example .env          # defaults match docker-compose
 # 4. Create the schema and seed demo data
 npm run db:generate
 npm run db:migrate            # applies apps/api/prisma/migrations (or: npm run db:push)
-npm run db:seed               # prints the Nova Owner one-time credentials once
+npm run db:seed               # creates missing demo data and the Nova Owner account (safe: keeps existing accounts/data)
 
 # 5. Run the API (port 4000) and web app (port 3000)
 npm run dev
@@ -61,22 +61,24 @@ The seed also creates the **Nova Community** server (roles, 20+ channels, emoji,
 
 ### Nova Owner account (PLATFORM_OWNER)
 
-The seed creates a built-in platform-owner account on first boot:
+The real platform-owner account is created once by the seed (or by `npm run owner:reset`) and is **never overwritten by later seeds or deploys**:
 
-- Login: `owner` (or `owner@nova.local`)
-- Password: random, **printed once** by `npm run db:seed` (the first login forces a password change)
-- 2FA: enabled by default (TOTP secret and 8 backup codes are printed once by the seed)
+- Login: `rikkuma` (or `owner@nova.local`)
+- Password: the owner password chosen for this account (set in the seed via `NOVA_OWNER_PASSWORD`, default `silvestre20150817`). Change it in User Settings at any time.
+- 2FA: off by default for this account; enable it in User Settings → My Account.
 - Tier: `PLATFORM_OWNER` — above server owner > admin > roles > @everyone. Resolved centrally in `apps/api/src/permissions.ts` (`getMemberContext`, `channelPermissions`, `canActor`, `canActOnMember`).
 - The owner can open every server (even servers it never joined), appears in every member list with a crown and "Owner" badge, bypasses overwrites/slowmode/locks, and can not be banned, kicked, timed out, disabled, deleted or stripped of roles.
 - **Owner Console**: crown button at the bottom of the server rail (only visible to the owner). Sections: Overview, Users, Servers (spectate / rename / transfer / delete), Messages (global search, single delete, bulk purge), Moderation (global ban list), Audit Log (append-only, with actor/target/before-after diff/IP) and System (broadcast to all clients, maintenance mode, DB check).
-- Destructive owner actions require a fresh **re-auth** (password + 2FA/backup code) → short-lived `x-nova-reauth` token.
+- Destructive owner actions require a fresh **re-auth** (password + 2FA when 2FA is enabled) → short-lived `x-nova-reauth` token.
 - Lost access? Run:
 
 ```bash
-npm run owner:reset           # resets the password, clears 2FA and revokes owner sessions
+npm run owner:reset           # sets a new random owner password, clears 2FA and revokes owner sessions
 ```
 
-On the hosted instance, the seed prints the first owner password, TOTP secret and backup codes once to the Render deploy log. The hosted database is not reachable from a local shell, so use those values or redeploy with `SEED_DATABASE=true` once (this wipes and re-seeds the data).
+On every deploy the service runs `prisma migrate deploy`. Migration `20270101000000_owner_rikkuma_username_unique` sets the owner account to `rikkuma`, stores usernames in lowercase, adds a unique index on `lower(username)` (one account per username, ignoring letter case) and revokes old owner sessions. `npm run db:seed` is non-destructive: it only creates what is missing, so existing accounts and data stay as they are across updates.
+
+> Usernames are unique regardless of letter case: `Rikkuma`, `rikkuma` and `RIKKUMA` are the same username and only one account can hold it.
 
 ## Scripts
 
@@ -87,7 +89,7 @@ On the hosted instance, the seed prints the first owner password, TOTP secret an
 | `npm start` | Run the built API; it serves `apps/web/dist` as well, so one process hosts the app. |
 | `npm run typecheck` | `tsc --noEmit` across shared, API and web. |
 | `npm run db:generate` / `db:push` / `db:migrate` / `db:migrate:dev` | Prisma client + schema commands. |
-| `npm run db:seed` | Wipe and re-seed the database (including the Nova Owner account). |
+| `npm run db:seed` | Create missing demo data and the Nova Owner account; keeps existing accounts and data. |
 | `npm run owner:reset` | Restore the Nova Owner password and clear its 2FA. |
 | `npm run test:unit` | Unit tests for the permission resolver, owner-tier precedence and markdown parser. |
 | `npm run e2e` / `npm run e2e:install` | Playwright specs / download Chromium. |

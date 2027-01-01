@@ -9,6 +9,8 @@ datasource db {
 
 model User {
   id                String    @id
+  // Usernames are stored lowercase. A raw unique index on lower(username) (migration
+  // 20270101000000_owner_rikkuma_username_unique) also blocks letter-case duplicates.
   username          String    @unique
   discriminator     String    @default("0")
   email             String    @unique

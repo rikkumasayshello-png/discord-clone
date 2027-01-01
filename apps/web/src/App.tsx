@@ -146,7 +146,7 @@ function ForcePasswordChange() {
       <form onSubmit={submit} className="w-full max-w-[440px] rounded-xl bg-[#313338] p-6 shadow-dc-elevation-high sm:p-8">
         <h1 className="text-center text-2xl font-bold text-dc-header">Change your password</h1>
         <p className="mt-1 text-center text-sm text-dc-textMuted">
-          {user.username === 'owner' ? 'The Nova Owner account must set a new password before continuing.' : 'Your password must be changed before you continue.'}
+          {user.platformOwner ? 'The Nova Owner account must set a new password before continuing.' : 'Your password must be changed before you continue.'}
         </p>
         {error && <div className="mt-4 rounded bg-[#f23f43]/15 px-3 py-2 text-sm text-[#ffb3b5]">{error}</div>}
         <label className="mt-4 block">

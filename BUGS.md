@@ -43,6 +43,13 @@ Format: symptom → cause → file → fix → regression test.
 - **Fix**: renamed to Nova everywhere (`@nova/*` packages, `nova` DB/bucket/invite, `Nova` UI strings, docker container names, README, title, manifest). Replaced the logo with an original mark (blurple rounded square + white speech-bubble glyph) in `NovaLogo`, `favicon.svg`, `icon-192.svg` and the PWA manifest.
 - **Regression test**: grep for the old brand name across `apps packages e2e README.md BUGS.md Dockerfile docker-compose.yml package.json .env.example` returns no matches.
 
+## 7. Username duplicates could differ by letter case, and the seed wiped accounts on update
+- **Symptom**: `Clyde` (seed) and a newly registered `clyde` could both exist; running `npm run db:seed` (or `SEED_DATABASE=true`) wiped every account and recreated the owner with a new random login.
+- **Cause**: no case-insensitive unique index on usernames; the seed ran `TRUNCATE` on every table.
+- **Files**: `apps/api/prisma/migrations/20270101000000_owner_rikkuma_username_unique/migration.sql`, `apps/api/prisma/seed.ts`, `apps/api/src/routes/auth.ts`, `apps/api/src/routes/users.ts`, `apps/api/src/routes/owner.ts`.
+- **Fix**: migration lowercases all usernames (collisions get a suffix), adds a unique index on `lower(username)` and sets the owner account to `rikkuma`. Register, profile edit and owner edit return "That username is taken." on duplicates, including races (`P2002`). The seed no longer truncates: it creates only what is missing and keeps existing accounts (including the owner password/2FA).
+- **Regression test**: live check — login `rikkuma` succeeds without 2FA; register `Rikkuma` / `ALICE` returns "That username is taken.".
+
 ## Known open items (not fixed; tracked honestly)
 
 - Voice uses a WebRTC mesh in the client; the LiveKit SFU media path is not wired up. No TURN server.

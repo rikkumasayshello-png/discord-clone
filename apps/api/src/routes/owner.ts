@@ -161,7 +161,16 @@ router.patch(
       data.disabled = Boolean(b.disabled);
     }
     if (b.nitro !== undefined) data.nitro = Boolean(b.nitro);
-    const updated = await prisma.user.update({ where: { id: target.id }, data });
+    let updated;
+    try {
+      updated = await prisma.user.update({ where: { id: target.id }, data });
+    } catch (err: any) {
+      if (err?.code === 'P2002') {
+        const msg = String((err.meta?.target as unknown) || '').includes('email') ? 'That email is already registered.' : 'That username is taken.';
+        return apiError(res, 400, msg, 50035);
+      }
+      throw err;
+    }
     await writePlatformAudit({ req, action: 'USER_UPDATE', targetType: 'USER', targetId: target.id, before: { username: target.username, email: target.email, disabled: target.disabled, verified: target.verified }, after: data });
     emitToUser(target.id, 'user:update', { user: publicUser(updated) });
     if (updated.disabled && !target.platformOwner) {

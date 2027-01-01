@@ -2,7 +2,7 @@
 /**
  * npm run owner:reset
  *
- * Restores the built-in platform owner account:
+ * Restores the built-in platform owner account (`rikkuma`):
  *  - resets the password to a new random one (printed once)
  *  - clears 2FA (secret + backup codes) so the next login only needs the new password
  *  - forces a password change on first login and re-enables the owner tier
@@ -13,15 +13,18 @@ import crypto from 'node:crypto';
 import { generateSnowflake } from '@nova/shared';
 import { prisma } from '../src/db';
 
+const OWNER_USERNAME = 'rikkuma';
+
 async function main() {
   const password = crypto.randomBytes(12).toString('base64url');
   const passwordHash = await bcrypt.hash(password, 10);
-  let owner = await prisma.user.findUnique({ where: { username: 'owner' } });
+  let owner = await prisma.user.findFirst({ where: { platformOwner: true } });
+  if (!owner) owner = await prisma.user.findUnique({ where: { username: OWNER_USERNAME } });
   if (!owner) {
     owner = await prisma.user.create({
       data: {
         id: generateSnowflake(),
-        username: 'owner',
+        username: OWNER_USERNAME,
         discriminator: '0',
         email: 'owner@nova.local',
         passwordHash,
@@ -56,7 +59,7 @@ async function main() {
   await prisma.platformAuditLog.create({
     data: { id: generateSnowflake(), actorId: null, action: 'OWNER_RESET_CLI', targetType: 'USER', targetId: owner.id, after: { revokedSessions: revoked.count } },
   });
-  console.log(`  Login:    owner (or owner@nova.local)`);
+  console.log(`  Login:    ${owner.username} (or ${owner.email})`);
   console.log(`  Password: ${password}`);
   console.log('  2FA has been cleared. You will be asked to change the password on first login.');
 }

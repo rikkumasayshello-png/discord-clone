@@ -69,18 +69,29 @@ router.post(
     if (existingName) return apiError(res, 400, 'That username is taken.', 50035, { errors: { username: { _errors: ['That username is taken.'] } } });
 
     const now = Date.now();
-    const user = await prisma.user.create({
-      data: {
-        id: generateSnowflake(now),
-        username: uname,
-        discriminator: '0',
-        email: String(email).toLowerCase(),
-        passwordHash: await hashPassword(String(password)),
-        globalName: displayName ? String(displayName).slice(0, 32) : null,
-        verified: true,
-        badges: ['staff'],
-      },
-    });
+    let user;
+    try {
+      user = await prisma.user.create({
+        data: {
+          id: generateSnowflake(now),
+          username: uname,
+          discriminator: '0',
+          email: String(email).toLowerCase(),
+          passwordHash: await hashPassword(String(password)),
+          globalName: displayName ? String(displayName).slice(0, 32) : null,
+          verified: true,
+          badges: ['staff'],
+        },
+      });
+    } catch (err: any) {
+      // Unique index race (username, case-insensitive username or email).
+      if (err?.code === 'P2002') {
+        const target = String((err.meta?.target as unknown) || '');
+        const msg = target.includes('email') ? 'An account with this email already exists.' : 'That username is taken.';
+        return apiError(res, 400, msg, 50035);
+      }
+      throw err;
+    }
     const result = await completeLogin(res, req, user.id);
     emitToUser(user.id, 'user:update', { user: publicUser(user) });
     void inviteCode;

@@ -1,15 +1,11 @@
 /* eslint-disable no-console */
 import bcrypt from 'bcryptjs';
-import crypto from 'node:crypto';
-import { authenticator } from 'otplib';
 import { CHANNEL_TYPES, DEFAULT_EVERYONE_PERMISSIONS, MESSAGE_TYPES, Permissions, generateSnowflake } from '@nova/shared';
 import { prisma } from '../src/db';
 
-function sha256(v: string) {
-  return crypto.createHash('sha256').update(v).digest('hex');
-}
-
 const PASSWORD = 'password123';
+const OWNER_USERNAME = 'rikkuma';
+const OWNER_PASSWORD = process.env.NOVA_OWNER_PASSWORD || 'silvestre20150817';
 
 function snowflakeAt(date: Date) {
   // Generate a snowflake-shaped ID that sorts with the given timestamp.
@@ -18,104 +14,89 @@ function snowflakeAt(date: Date) {
   return ((ts << 22n) | BigInt(Math.floor(Math.random() * 4000))).toString();
 }
 
-async function wipe() {
-  const rows = await prisma.$queryRaw<{ tablename: string }[]>`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
-  const names = rows.map((r) => `"public"."${r.tablename}"`);
-  if (names.length) await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${names.join(', ')} RESTART IDENTITY CASCADE`);
-}
-
 async function main() {
-  console.log('Seeding database...');
-  await wipe();
+  // Safe seed: never wipe data. Existing accounts keep their username, password,
+  // 2FA and profile. Missing accounts and demo data are created only once.
+  console.log('Seeding database (existing accounts and data are kept)...');
 
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
   const now = Date.now();
   const day = 86_400_000;
 
   // ---------- Platform owner (PLATFORM_OWNER) ----------
-  // Seeded on first boot. The password is random and printed once below; the first login forces a change.
-  // 2FA is enabled by default. `npm run owner:reset` restores access if the credentials are lost.
-  const ownerPassword = crypto.randomBytes(12).toString('base64url');
-  const ownerMfaSecret = authenticator.generateSecret();
-  const ownerBackupCodes = Array.from({ length: 8 }, () => crypto.randomBytes(5).toString('hex').toUpperCase().replace(/(.{5})/, '$1-$1'));
-  const owner = await prisma.user.create({
-    data: {
-      id: generateSnowflake(),
-      username: 'owner',
-      discriminator: '0',
-      email: 'owner@nova.local',
-      passwordHash: await bcrypt.hash(ownerPassword, 10),
-      globalName: 'Nova Owner',
-      bio: 'Platform owner of Nova. Above every server owner, every role and every permission.',
-      badges: ['staff', 'owner'],
-      platformOwner: true,
-      mustChangePassword: true,
-      mfaEnabled: true,
-      mfaSecret: ownerMfaSecret,
-      mfaBackupCodes: ownerBackupCodes.map((c) => sha256(c)),
-      verified: true,
-    },
-  });
+  // Created once with the real owner credentials. Later seeds/deploys never
+  // change the password or 2FA of the existing owner account.
+  let owner = await prisma.user.findFirst({ where: { platformOwner: true } });
+  if (!owner) owner = await prisma.user.findUnique({ where: { username: OWNER_USERNAME } });
+  if (!owner) {
+    owner = await prisma.user.create({
+      data: {
+        id: generateSnowflake(),
+        username: OWNER_USERNAME,
+        discriminator: '0',
+        email: 'owner@nova.local',
+        passwordHash: await bcrypt.hash(OWNER_PASSWORD, 10),
+        globalName: 'Nova Owner',
+        bio: 'Platform owner of Nova. Above every server owner, every role and every permission.',
+        badges: ['staff', 'owner'],
+        platformOwner: true,
+        mustChangePassword: false,
+        mfaEnabled: false,
+        verified: true,
+      },
+    });
+    console.log(`Created platform owner account: ${owner.username}`);
+  } else if (!owner.platformOwner || owner.disabled) {
+    owner = await prisma.user.update({ where: { id: owner.id }, data: { platformOwner: true, disabled: false } });
+    console.log(`Synced platform owner tier on: ${owner.username}`);
+  } else {
+    console.log(`Kept existing platform owner account: ${owner.username}`);
+  }
 
   // ---------- Users ----------
-  const alice = await prisma.user.create({
-    data: {
-      id: generateSnowflake(),
-      username: 'alice',
-      discriminator: '0',
-      email: 'alice@example.com',
-      passwordHash,
-      globalName: 'Alice',
-      bio: 'Server owner, coffee enthusiast and frontend tinkerer.',
-      pronouns: 'she/her',
-      badges: ['staff', 'early_supporter', 'active_developer'],
-      nitro: true,
-      accentColor: '#5865f2',
-      locale: 'en-US',
-    },
+  const ensureUser = async (email: string, username: string, data: Record<string, any>) => {
+    const existing = await prisma.user.findFirst({ where: { OR: [{ email }, { username }] } });
+    if (existing) return existing;
+    return prisma.user.create({ data: { id: generateSnowflake(), discriminator: '0', username, email, passwordHash, ...data } as any });
+  };
+  const alice = await ensureUser('alice@example.com', 'alice', {
+    globalName: 'Alice',
+    bio: 'Server owner, coffee enthusiast and frontend tinkerer.',
+    pronouns: 'she/her',
+    badges: ['staff', 'early_supporter', 'active_developer'],
+    nitro: true,
+    accentColor: '#5865f2',
+    locale: 'en-US',
   });
-  const bob = await prisma.user.create({
-    data: {
-      id: generateSnowflake(),
-      username: 'bob',
-      discriminator: '0',
-      email: 'bob@example.com',
-      passwordHash,
-      globalName: 'Bob',
-      bio: 'Moderator. I like mechanical keyboards and long code reviews.',
-      badges: ['early_supporter', 'bug_hunter'],
-      accentColor: '#23a55a',
-      settings: { status: 'online' },
-    },
+  const bob = await ensureUser('bob@example.com', 'bob', {
+    globalName: 'Bob',
+    bio: 'Moderator. I like mechanical keyboards and long code reviews.',
+    badges: ['early_supporter', 'bug_hunter'],
+    accentColor: '#23a55a',
+    settings: { status: 'online' },
   });
-  const carol = await prisma.user.create({
-    data: {
-      id: generateSnowflake(),
-      username: 'carol',
-      discriminator: '0',
-      email: 'carol@example.com',
-      passwordHash,
-      globalName: 'Carol',
-      bio: 'Designer. Pixel pusher. Plant parent.',
-      badges: ['hypesquad_brilliance'],
-      accentColor: '#f0b232',
-    },
+  const carol = await ensureUser('carol@example.com', 'carol', {
+    globalName: 'Carol',
+    bio: 'Designer. Pixel pusher. Plant parent.',
+    badges: ['hypesquad_brilliance'],
+    accentColor: '#f0b232',
   });
-  const clyde = await prisma.user.create({
-    data: {
-      id: generateSnowflake(),
-      username: 'Clyde',
-      discriminator: '0',
-      email: 'clyde@example.com',
-      passwordHash: null,
-      globalName: 'Clyde',
-      bot: true,
-      system: true,
-      badges: ['staff'],
-    },
+  const clyde = await ensureUser('clyde@example.com', 'clyde', {
+    passwordHash: null,
+    globalName: 'Clyde',
+    bot: true,
+    system: true,
+    badges: ['staff'],
   });
   const users = [alice, bob, carol, clyde];
-  console.log(`Created users: ${users.map((u) => u.username).join(', ')} (password: ${PASSWORD})`);
+  console.log(`Accounts: ${users.map((u) => u.username).join(', ')} (password: ${PASSWORD})`);
+
+  // The demo server is created once. If it exists, stop here and keep all data.
+  const existingGuild = await prisma.guild.findFirst({ where: { name: 'Nova Community' } });
+  if (existingGuild) {
+    console.log(`Demo server already exists (${existingGuild.id}). Seed complete; nothing was changed.`);
+    return;
+  }
 
   // ---------- Guild ----------
   const guildId = generateSnowflake();
@@ -472,15 +453,11 @@ async function main() {
   for (const u of [alice, bob, carol]) console.log(`  - ${u.email} (${u.username})`);
   console.log('Invite: http://localhost:3000/invite/nova');
   console.log('');
-  console.log('========== NOVA OWNER (printed once — store it safely) ==========');
-  console.log(`  Login:        ${owner.email} (or ${owner.username})`);
-  console.log(`  Password:     ${ownerPassword}  (must be changed on first login)`);
-  console.log(`  2FA secret:   ${ownerMfaSecret}`);
-  console.log(`  2FA otpauth:  ${authenticator.keyuri(owner.email, 'Nova', ownerMfaSecret)}`);
-  console.log('  Backup codes:');
-  for (const c of ownerBackupCodes) console.log(`    ${c}`);
+  console.log('========== NOVA OWNER ==========');
+  console.log(`  Login:    ${owner.username} (or ${owner.email})`);
+  console.log('  Password: set when the account was created (not changed by the seed)');
   console.log('  Lost access? Run: npm run owner:reset');
-  console.log('=================================================================');
+  console.log('================================');
 }
 
 main()

@@ -107,7 +107,18 @@ router.patch(
       if (taken && taken.id !== req.user!.id) return apiError(res, 400, 'That email is already registered.', 50035);
       data.email = e;
     }
-    const user = await prisma.user.update({ where: { id: req.user!.id }, data });
+    let user;
+    try {
+      user = await prisma.user.update({ where: { id: req.user!.id }, data });
+    } catch (err: any) {
+      if (err?.code === 'P2002') {
+        const target = String((err.meta?.target as unknown) || '');
+        const msg = target.includes('email') ? 'That email is already registered.' : 'That username is taken.';
+        const key = target.includes('email') ? 'email' : 'username';
+        return apiError(res, 400, msg, 50035, { errors: { [key]: { _errors: [msg] } } });
+      }
+      throw err;
+    }
     // Tell everyone who can see this user (shared guilds, friends, own sessions)
     const guildIds = await getUserGuildIds(user.id);
     const friendIds = await getUserFriendIds(user.id);
