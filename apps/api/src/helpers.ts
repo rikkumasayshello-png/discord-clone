@@ -1,4 +1,4 @@
-import { generateSnowflake, CHANNEL_TYPES, Permissions, hasPermission } from '@discord-clone/shared';
+import { generateSnowflake, CHANNEL_TYPES, Permissions, hasPermission } from '@nova/shared';
 import { prisma } from './db';
 import { getChannelAccess, getMemberContext } from './permissions';
 import { emitToGuild } from './realtime';

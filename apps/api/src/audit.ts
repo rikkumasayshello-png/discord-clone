@@ -1,7 +1,7 @@
-import { generateSnowflake } from '@discord-clone/shared';
+import { generateSnowflake } from '@nova/shared';
 import { prisma } from './db';
 
-/** Discord audit log action types (subset used by this app, numbers match Discord's). */
+/** Nova audit log action types (subset used by this app, numbers match Nova's). */
 export const AuditTypes = {
   GUILD_UPDATE: 1,
   CHANNEL_CREATE: 10,

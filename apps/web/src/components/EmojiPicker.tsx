@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { EMOJI_GROUPS, EMOJI_LIST, searchEmoji } from '@discord-clone/shared';
+import { EMOJI_GROUPS, EMOJI_LIST, searchEmoji } from '@nova/shared';
 import { useStore } from '../store/useStore';
 
 export interface PickedEmoji {

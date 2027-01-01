@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, CHANNEL_TYPE_NAMES, Permissions, hasPermission, type Channel, type Guild } from '@discord-clone/shared';
+import { CHANNEL_TYPES, CHANNEL_TYPE_NAMES, Permissions, hasPermission, type Channel, type Guild } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { Modal, Field, Spinner, ConfirmModal } from '../components/common';
 import { api, del, errMessage, post, patch, uploadAttachments } from '../lib/api';
 import { ChannelIcon } from '../components/ChannelSidebar';
-import { DiscordLogo } from '../components/ServerRail';
+import { NovaLogo } from '../components/ServerRail';
 
 // ============================================================
 // Create / Join / Discover server
@@ -122,7 +122,7 @@ function CreateServerForm({ onClose, onBack }: { onClose: () => void; onBack: ()
 
 function extractInviteCode(raw: string) {
   const s = raw.trim();
-  const m = s.match(/(?:discord\.gg\/|discord\.com\/invite\/|discord-clone\.gg\/|invite\/)([a-zA-Z0-9-]+)/);
+  const m = s.match(/(?:nova\.gg\/|nova\.com\/invite\/|nova\.gg\/|invite\/)([a-zA-Z0-9-]+)/);
   if (m) return m[1];
   return s.split('/').filter(Boolean).pop() || s;
 }
@@ -174,9 +174,9 @@ function JoinServerForm({ onClose, onBack }: { onClose: () => void; onBack: () =
   return (
     <div className="p-2">
       <p className="mb-3 text-[14px] text-dc-textMuted">Enter an invite link or code below to join an existing server.</p>
-      <Field label="Invite Link or Code" required hint="Invites look like discord.gg/discord-clone or just discord-clone.">
+      <Field label="Invite Link or Code" required hint="Invites look like nova.gg/nova or just nova.">
         <div className="flex gap-2">
-          <input autoFocus className="dc-input flex-1" value={value} onChange={(e) => { setValue(e.target.value); setPreview(null); setError(null); }} placeholder="discord-clone" onKeyDown={(e) => e.key === 'Enter' && void lookup()} />
+          <input autoFocus className="dc-input flex-1" value={value} onChange={(e) => { setValue(e.target.value); setPreview(null); setError(null); }} placeholder="nova" onKeyDown={(e) => e.key === 'Enter' && void lookup()} />
           <button className="dc-btn dc-btn-primary" disabled={!value.trim() || checking} onClick={() => void lookup()}>{checking ? <Spinner size={16} /> : 'Check'}</button>
         </div>
       </Field>
@@ -585,7 +585,7 @@ export function InviteModal({ data, onClose }: { data: { guildId: string; channe
   const invitable = guild ? guild.channels.filter((c) => c.type !== CHANNEL_TYPES.CATEGORY) : [];
   const link = invite ? `${window.location.origin}/invite/${invite.code}` : '';
 
-  // Create an invite immediately when the modal opens (like Discord does)
+  // Create an invite immediately when the modal opens (like Nova does)
   useEffect(() => {
     if (!channelId) return;
     let cancel = false;
@@ -719,4 +719,4 @@ export function DeleteServerModal({ data, onClose }: { data: { guildId: string }
   );
 }
 
-export { DiscordLogo, ConfirmModal, hasPermission };
+export { NovaLogo, ConfirmModal, hasPermission };

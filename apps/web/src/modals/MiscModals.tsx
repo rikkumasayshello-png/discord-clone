@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, NITRO_FEATURES, type Channel, type Guild, type Message, type UserPublic } from '@discord-clone/shared';
+import { CHANNEL_TYPES, NITRO_FEATURES, type Channel, type Guild, type Message, type UserPublic } from '@nova/shared';
 import { useStore, findChannelInGuild, channelDisplayName, isChannelUnread } from '../store/useStore';
 import { Modal, Field, Spinner, ConfirmModal, Avatar, formatMessageTime } from '../components/common';
 import { api, del, errMessage, patch, post, put, uploadAttachments } from '../lib/api';
@@ -536,7 +536,7 @@ export function BoostModal({ data, onClose }: { data: { guildId: string }; onClo
   const tier = guild.premiumTier || 0;
   return (
     <Modal title={`Boost ${guild.name}`} onClose={onClose} width={520}>
-      <p className="mb-3 text-sm text-dc-textMuted">Boosts unlock extra perks for everyone in this server. In this local clone, the boost tier is stored on the server (premium tier {tier}).</p>
+      <p className="mb-3 text-sm text-dc-textMuted">Boosts unlock extra perks for everyone in this server. The boost tier is stored on the server (premium tier {tier}).</p>
       <div className="space-y-2">
         {tiers.map((t) => (
           <div key={t.level} className={clsx('rounded-lg border p-3', t.level === tier ? 'border-dc-blurple bg-dc-blurple/10' : 'border-dc-divider bg-dc-channel')}>
@@ -577,22 +577,29 @@ export function NitroModal({ onClose }: { onClose: () => void }) {
     }
   };
   return (
-    <Modal title="Discord Nitro" onClose={onClose} width={520} noPadding>
-      <div className="bg-gradient-to-br from-[#5865f2] via-[#7c3aed] to-[#eb459e] px-6 py-8 text-center text-white">
-        <div className="mb-2 text-4xl">💎</div>
-        <h2 className="text-2xl font-extrabold">{me.nitro ? 'You have Nitro!' : 'Unlock the full Discord experience'}</h2>
-        <p className="mx-auto mt-1 max-w-sm text-sm text-white/80">{me.nitro ? 'Thanks for supporting the project. Your profile shows the Nitro badge.' : 'Nitro is free in this local build — activate it with one click.'}</p>
-      </div>
-      <div className="p-4">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {NITRO_FEATURES.map((f: any, i: number) => (
-            <div key={i} className="flex items-start gap-2 rounded-lg bg-dc-channel px-3 py-2.5 text-sm">
-              <span className="text-dc-blurple">✔</span>
-              <span className="text-dc-text">{typeof f === 'string' ? f : f.name || f.label || JSON.stringify(f)}</span>
-            </div>
-          ))}
+    <Modal title="Nova Nitro" onClose={onClose} width={520} noPadding>
+      {/* Gradient header card */}
+      <div className="bg-gradient-to-br from-[#5865f2] via-[#7c3aed] to-[#eb459e] px-6 py-7 text-white">
+        <div className="flex items-center gap-3">
+          <span className="text-4xl">💎</span>
+          <div>
+            <h2 className="text-2xl font-extrabold leading-tight">{me.nitro ? 'You have Nitro!' : 'Unlock the full Nova experience'}</h2>
+            <p className="mt-0.5 text-sm text-white/80">{me.nitro ? 'Thanks for supporting the project. Your profile shows the Nitro badge.' : 'Nitro is free in this build — activate it with one click.'}</p>
+          </div>
         </div>
-        <div className="mt-4 flex items-center justify-between">
+      </div>
+      <div className="p-5">
+        {/* Left-aligned feature checklist */}
+        <ul className="space-y-1.5">
+          {NITRO_FEATURES.map((f: any, i: number) => (
+            <li key={i} className="flex items-start gap-2 text-left text-sm text-dc-text">
+              <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-dc-blurple text-[10px] font-bold text-white">✓</span>
+              <span>{typeof f === 'string' ? f : f.name || f.label || JSON.stringify(f)}</span>
+            </li>
+          ))}
+        </ul>
+        {/* Status row + cancel button, right-aligned at the bottom */}
+        <div className="mt-5 flex items-center justify-end gap-4 border-t border-dc-divider pt-4">
           <span className="text-sm text-dc-textMuted">Status: <span className={me.nitro ? 'font-semibold text-dc-success' : 'text-dc-text'}>{me.nitro ? 'Active' : 'Not subscribed'}</span></span>
           <button className={clsx('dc-btn', me.nitro ? 'dc-btn-secondary' : 'dc-btn-primary')} disabled={busy} onClick={() => void toggle()}>{busy ? <Spinner size={16} /> : null}{me.nitro ? 'Cancel Subscription' : 'Subscribe (Free)'}</button>
         </div>

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'gg.discordclone.app',
-  appName: 'Discord',
+  appId: 'gg.novaclone.app',
+  appName: 'Nova',
   webDir: '../web/dist',
   backgroundColor: '#313338',
   ios: {

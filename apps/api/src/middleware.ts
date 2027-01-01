@@ -12,7 +12,7 @@ export function apiError(res: Response, status: number, message: string, code = 
   return res.status(status).json({ message, code, ...extra });
 }
 
-/** Discord-style fixed-window rate limiter. Returns 429 with retry_after. */
+/** Nova-style fixed-window rate limiter. Returns 429 with retry_after. */
 export function rateLimit(prefix: string, limit: number, windowSec: number): RequestHandler {
   return async (req, res, next) => {
     if (env.DISABLE_RATE_LIMIT) return next();

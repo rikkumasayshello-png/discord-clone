@@ -1,6 +1,6 @@
 import { EPOCH } from './constants';
 
-/** Discord snowflake generator (42-bit timestamp | worker | process | increment). */
+/** Nova snowflake generator (42-bit timestamp | worker | process | increment). */
 let lastSnowflake = 0n;
 let sequence = 0n;
 export function generateSnowflake(timestamp = Date.now()): string {
@@ -21,8 +21,8 @@ export function snowflakeToDate(id: string): Date {
   return new Date(Number((BigInt(id) >> 22n) + BigInt(EPOCH)));
 }
 
-/** Relative Discord timestamp <t:unix:style> for the API. */
-export function discordTimestamp(date: Date | number, style = 'f'): string {
+/** Relative Nova timestamp <t:unix:style> for the API. */
+export function novaTimestamp(date: Date | number, style = 'f'): string {
   const unix = Math.floor((typeof date === 'number' ? date : date.getTime()) / 1000);
   return `<t:${unix}:${style}>`;
 }

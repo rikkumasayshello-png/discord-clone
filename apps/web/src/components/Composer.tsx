@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, EMOJI_LIST, Permissions, formatBytes, hasPermission, searchEmoji, type Channel, type Message } from '@discord-clone/shared';
+import { CHANNEL_TYPES, EMOJI_LIST, Permissions, formatBytes, hasPermission, searchEmoji, type Channel, type Message } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { socket } from '../lib/socket';
 import { api, errMessage, uploadAttachments } from '../lib/api';

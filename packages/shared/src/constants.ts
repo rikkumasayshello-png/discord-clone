@@ -70,11 +70,11 @@ export const MAX_EMOJI_SLOTS = 250;
 export const MAX_STICKER_SLOTS = 60;
 export const MAX_SOUNDBOARD_SLOTS = 48;
 
-export const INVITE_REGEX = /(?:discord\.gg\/|discord\.com\/invite\/|discord-clone\.gg\/)([a-zA-Z0-9-]{2,32})/;
+export const INVITE_REGEX = /(?:nova\.gg\/|nova\.com\/invite\/|nova\.gg\/)([a-zA-Z0-9-]{2,32})/;
 export const VANITY_REGEX = /^[a-zA-Z0-9-]{2,32}$/;
 export const USERNAME_REGEX = /^[a-z0-9_.]{2,32}$/;
 
-export const EPOCH = 1420070400000; // Discord epoch (2015-01-01)
+export const EPOCH = 1420070400000; // Nova epoch (2015-01-01)
 
 export const SLOWMODE_MAX = 21600; // 6 hours
 export const TIMEOUT_MAX_MS = 28 * 24 * 60 * 60 * 1000;
@@ -108,7 +108,7 @@ export const NITRO_FEATURES = [
   '4,000 character messages',
 ];
 
-/** Built-in slash commands like Discord's. */
+/** Built-in slash commands like Nova's. */
 export const BUILTIN_COMMANDS = [
   { name: 'gif', description: 'Share a GIF', args: 'search' },
   { name: 'shrug', description: 'Adds ¯\\_(ツ)_/¯ to your message' },

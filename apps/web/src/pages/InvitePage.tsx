@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, errMessage } from '../lib/api';
 import { useStore } from '../store/useStore';
 import { Spinner } from '../components/common';
-import { DiscordLogo } from '../components/ServerRail';
+import { NovaLogo } from '../components/ServerRail';
 import { LoginPage } from './LoginPage';
 
 export function InvitePage() {
@@ -50,8 +50,8 @@ export function InvitePage() {
     <div className="relative flex min-h-dvh w-full items-center justify-center overflow-y-auto bg-gradient-to-br from-[#404eed] via-[#5865f2] to-[#3c45a5] px-4 py-8">
       <div className="relative w-full max-w-[460px]">
         <div className="mb-6 flex items-center justify-center gap-2 text-white">
-          <DiscordLogo size={30} />
-          <span className="text-lg font-bold">Discord</span>
+          <NovaLogo size={30} />
+          <span className="text-lg font-bold">Nova</span>
         </div>
         <div className="rounded-xl bg-[#313338] p-6 text-center shadow-dc-elevation-high sm:p-8">
           {loading ? (

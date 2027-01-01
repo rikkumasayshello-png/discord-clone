@@ -1,14 +1,20 @@
 /* eslint-disable no-console */
 import bcrypt from 'bcryptjs';
-import { CHANNEL_TYPES, DEFAULT_EVERYONE_PERMISSIONS, MESSAGE_TYPES, Permissions, generateSnowflake } from '@discord-clone/shared';
+import crypto from 'node:crypto';
+import { authenticator } from 'otplib';
+import { CHANNEL_TYPES, DEFAULT_EVERYONE_PERMISSIONS, MESSAGE_TYPES, Permissions, generateSnowflake } from '@nova/shared';
 import { prisma } from '../src/db';
+
+function sha256(v: string) {
+  return crypto.createHash('sha256').update(v).digest('hex');
+}
 
 const PASSWORD = 'password123';
 
 function snowflakeAt(date: Date) {
   // Generate a snowflake-shaped ID that sorts with the given timestamp.
-  const DISCORD_EPOCH = 1420070400000n;
-  const ts = BigInt(date.getTime() - Number(DISCORD_EPOCH));
+  const NOVA_EPOCH = 1420070400000n;
+  const ts = BigInt(date.getTime() - Number(NOVA_EPOCH));
   return ((ts << 22n) | BigInt(Math.floor(Math.random() * 4000))).toString();
 }
 
@@ -25,6 +31,31 @@ async function main() {
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
   const now = Date.now();
   const day = 86_400_000;
+
+  // ---------- Platform owner (PLATFORM_OWNER) ----------
+  // Seeded on first boot. The password is random and printed once below; the first login forces a change.
+  // 2FA is enabled by default. `npm run owner:reset` restores access if the credentials are lost.
+  const ownerPassword = crypto.randomBytes(12).toString('base64url');
+  const ownerMfaSecret = authenticator.generateSecret();
+  const ownerBackupCodes = Array.from({ length: 8 }, () => crypto.randomBytes(5).toString('hex').toUpperCase().replace(/(.{5})/, '$1-$1'));
+  const owner = await prisma.user.create({
+    data: {
+      id: generateSnowflake(),
+      username: 'owner',
+      discriminator: '0',
+      email: 'owner@nova.local',
+      passwordHash: await bcrypt.hash(ownerPassword, 10),
+      globalName: 'Nova Owner',
+      bio: 'Platform owner of Nova. Above every server owner, every role and every permission.',
+      badges: ['staff', 'owner'],
+      platformOwner: true,
+      mustChangePassword: true,
+      mfaEnabled: true,
+      mfaSecret: ownerMfaSecret,
+      mfaBackupCodes: ownerBackupCodes.map((c) => sha256(c)),
+      verified: true,
+    },
+  });
 
   // ---------- Users ----------
   const alice = await prisma.user.create({
@@ -91,13 +122,13 @@ async function main() {
   const guild = await prisma.guild.create({
     data: {
       id: guildId,
-      name: 'Discord Clone Community',
+      name: 'Nova Community',
       ownerId: alice.id,
-      description: 'The official community for our open-source Discord clone. Chat, hang out, share what you build!',
+      description: 'The official community for our open-source Nova. Chat, hang out, share what you build!',
       preferredLocale: 'en-US',
       verificationLevel: 1,
       features: ['COMMUNITY', 'DISCOVERABLE', 'NEWS', 'WELCOME_SCREEN_ENABLED'],
-      template: 'discord-clone',
+      template: 'nova',
       welcomeScreen: {
         enabled: true,
         description: 'Welcome to the community! Pick a channel to get started.',
@@ -182,7 +213,7 @@ async function main() {
   };
 
   const infoCat = await category('Information', 0);
-  const welcomeId = await makeText(infoCat, 'welcome', 0, 'Welcome to the Discord Clone Community! Read the rules and say hi.', { flags: 1 });
+  const welcomeId = await makeText(infoCat, 'welcome', 0, 'Welcome to the Nova Community! Read the rules and say hi.', { flags: 1 });
   const rulesId = await makeText(infoCat, 'rules', 1, 'Server rules — read before posting.', { type: CHANNEL_TYPES.RULES, flags: 1 });
   const announcementsId = await makeText(infoCat, 'announcements', 2, 'News and updates from the team.', { type: CHANNEL_TYPES.ANNOUNCEMENT });
   const guidelinesId = await makeText(infoCat, 'guidelines', 3, 'Community guidelines and helpful links.', { flags: 1 });
@@ -199,7 +230,7 @@ async function main() {
   const codeCat = await category('Building', 2);
   const devTalkId = await makeText(codeCat, 'dev-talk', 0, 'Talk about code, frameworks, tooling and architecture.');
   const designId = await makeText(codeCat, 'design', 1, 'UI/UX critique, design systems and pixel-perfect screenshots.');
-  const showcaseId = await makeText(codeCat, 'showcase', 2, 'Show off what you built with the clone!');
+  const showcaseId = await makeText(codeCat, 'showcase', 2, 'Show off what you built with Nova!');
   const supportId = await makeText(codeCat, 'support', 3, 'Need help? Ask here and the community will help you out.');
   const feedbackId = await makeText(codeCat, 'feedback', 4, 'Ideas and bug reports for the team.');
   const suggestionsId = await makeText(codeCat, 'suggestions', 5, 'Vote on features you want to see next.');
@@ -280,10 +311,10 @@ async function main() {
   };
 
   // #general — rich conversation
-  const g1 = await mkMsg(generalId, alice, '# Welcome to the **Discord Clone Community** :wave:\nThis server is the demo playground for our open-source Discord clone.', 60 * 24 * 6, {
+  const g1 = await mkMsg(generalId, alice, '# Welcome to the **Nova Community** :wave:\nThis server is the demo playground for our open-source Nova.', 60 * 24 * 6, {
     pinned: true,
     reactions: [{ emoji: '👋', users: [bob.id, carol.id] }, { emoji: '🔥', users: [bob.id, carol.id, alice.id] }],
-    embeds: [{ type: 'rich', title: 'Discord Clone Community', description: 'A pixel-accurate Discord experience built with React, TypeScript, Node.js and Socket.IO.', color: '#5865f2', fields: [{ name: 'Channels', value: '20', inline: true }, { name: 'Members', value: '4', inline: true }] }],
+    embeds: [{ type: 'rich', title: 'Nova Community', description: 'A pixel-accurate Nova experience built with React, TypeScript, Node.js and Socket.IO.', color: '#5865f2', fields: [{ name: 'Channels', value: '20', inline: true }, { name: 'Members', value: '4', inline: true }] }],
   });
   const g2 = await mkMsg(generalId, alice, 'Before you post, please read <#RULES> and pick up some roles in <#WELCOME>.', 60 * 24 * 6 - 5, { reactions: [{ emoji: '✅', users: [bob.id, carol.id] }] });
   void g2;
@@ -301,27 +332,27 @@ async function main() {
   await mkMsg(generalId, alice, 'Hot take: spoilers should be used responsibly ||like this secret message||. 🤫', 60 * 24 * 3 - 30, { reactions: [{ emoji: '😏', users: [carol.id] }] });
   await mkMsg(generalId, carol, 'Reminder that the community call is **Friday at 18:00 UTC**. Bring your questions!', 60 * 24 * 2, { reactions: [{ emoji: '📅', users: [alice.id, bob.id] }] });
   await mkMsg(generalId, bob, 'I will be there. I can demo the slash commands: `/shrug`, `/spoiler`, `/tts`, `/me` and `/gif`.', 60 * 24 * 2 - 10);
-  await mkMsg(generalId, alice, `Check out the docs at https://discord.com/developers/docs — the API design is very close.`, 60 * 24 * 2 - 25);
+  await mkMsg(generalId, alice, `Check out the docs at https://example.com/docs — the API design is very close.`, 60 * 24 * 2 - 25);
   await mkMsg(generalId, bob, 'Fun fact: message IDs are snowflakes, so they sort by creation time. `(timestamp << 22) | worker | process | increment`.', 60 * 24 * 1, { reactions: [{ emoji: '🧠', users: [alice.id, carol.id] }] });
   await mkMsg(generalId, carol, 'Can we pin the design tokens somewhere? <3', 60 * 24 * 1 - 20);
   await mkMsg(generalId, alice, 'Done — it is pinned in <#DESIGN>.', 60 * 24 * 1 - 22);
-  await mkMsg(generalId, bob, 'Testing the markdown parser:\n- **bold**, *italic*, __underline__, ~~strikethrough~~\n- `inline code` and ||spoilers||\n- [masked links](https://discord.com)\n- <t:${Math.floor(now / 1000)}:F>', 60 * 5, { reactions: [{ emoji: '🤓', users: [alice.id] }] });
+  await mkMsg(generalId, bob, 'Testing the markdown parser:\n- **bold**, *italic*, __underline__, ~~strikethrough~~\n- `inline code` and ||spoilers||\n- [masked links](https://example.com)\n- <t:${Math.floor(now / 1000)}:F>', 60 * 5, { reactions: [{ emoji: '🤓', users: [alice.id] }] });
   await mkMsg(generalId, alice, `:blobcat: custom guild emojis are supported too.`, 60 * 4, { reactions: [{ emoji: 'blobcat', users: [bob.id, carol.id] }] });
-  await mkMsg(generalId, carol, 'Ok this is starting to feel exactly like Discord. 😍', 60 * 2);
+  await mkMsg(generalId, carol, 'Ok this is starting to feel exactly like Nova. 😍', 60 * 2);
   const lastGeneral = await mkMsg(generalId, bob, 'Welcome to anyone new joining today! Say hi in <#INTRODUCTIONS> 👋', 12, { reactions: [{ emoji: '👋', users: [alice.id] }, { emoji: '🎉', users: [carol.id] }] });
   void g4; void g8; void lastGeneral;
 
   // #welcome & #rules & #announcements
-  await mkMsg(welcomeId, clyde, 'Welcome to the **Discord Clone Community**!', 60 * 24 * 6, { type: MESSAGE_TYPES.CHANNEL_FOLLOW_ADD });
+  await mkMsg(welcomeId, clyde, 'Welcome to the **Nova Community**!', 60 * 24 * 6, { type: MESSAGE_TYPES.CHANNEL_FOLLOW_ADD });
   await mkMsg(welcomeId, alice, 'Be kind, be curious, and have fun. Start in <#GENERAL> and introduce yourself in <#INTRODUCTIONS>!', 60 * 24 * 6, { pinned: true, reactions: [{ emoji: '💜', users: [bob.id, carol.id] }] });
   await mkMsg(welcomeId, bob, 'Pick up roles by reacting to the messages in <#GUIDELINES>.', 60 * 24 * 5);
 
-  await mkMsg(rulesId, alice, '**1. Be respectful.** No harassment, hate speech or personal attacks.\n**2. Keep it on topic.** Use the right channel for your message.\n**3. No spam or self-promotion** without asking a moderator first.\n**4. No NSFW content** outside age-restricted channels.\n**5. Follow the Discord Terms of Service and Community Guidelines.**', 60 * 24 * 6, { pinned: true, reactions: [{ emoji: '✅', users: [bob.id, carol.id] }] });
+  await mkMsg(rulesId, alice, '**1. Be respectful.** No harassment, hate speech or personal attacks.\n**2. Keep it on topic.** Use the right channel for your message.\n**3. No spam or self-promotion** without asking a moderator first.\n**4. No NSFW content** outside age-restricted channels.\n**5. Follow the Nova Terms of Service and Community Guidelines.**', 60 * 24 * 6, { pinned: true, reactions: [{ emoji: '✅', users: [bob.id, carol.id] }] });
   await mkMsg(rulesId, alice, 'Breaking the rules can lead to a warning, timeout, kick or ban at a moderator\'s discretion.', 60 * 24 * 6 - 1);
 
   await mkMsg(guidelinesId, alice, 'React below to get pinged for community events.', 60 * 24 * 6, { reactions: [{ emoji: '📢', users: [bob.id, carol.id] }, { emoji: '🧑‍💻', users: [bob.id] }, { emoji: '🎨', users: [carol.id] }] });
 
-  await mkMsg(announcementsId, alice, '🎉 **v1.0 is live!**\n\nHighlights:\n- Full Discord-style desktop and mobile layout\n- Real-time messages, reactions, typing indicators and presence\n- Voice channels with WebRTC mesh audio and optional LiveKit SFU\n- Threads, forums, polls, automod, audit log and more', 60 * 24 * 2, { type: MESSAGE_TYPES.CHANNEL_FOLLOW_ADD, pinned: true, reactions: [{ emoji: '🎉', users: [bob.id, carol.id] }, { emoji: '🚀', users: [bob.id, carol.id, alice.id] }], embeds: [{ type: 'rich', title: 'Release notes — v1.0', description: 'The first stable release of the Discord Clone.', url: 'https://discord.com', color: '#23a55a', fields: [{ name: 'Desktop', value: 'React + Vite', inline: true }, { name: 'Mobile', value: 'Capacitor (iOS + Android)', inline: true }, { name: 'Realtime', value: 'Socket.IO + Redis', inline: true }] }] });
+  await mkMsg(announcementsId, alice, '🎉 **v1.0 is live!**\n\nHighlights:\n- Full Nova-style desktop and mobile layout\n- Real-time messages, reactions, typing indicators and presence\n- Voice channels with WebRTC mesh audio and optional LiveKit SFU\n- Threads, forums, polls, automod, audit log and more', 60 * 24 * 2, { type: MESSAGE_TYPES.CHANNEL_FOLLOW_ADD, pinned: true, reactions: [{ emoji: '🎉', users: [bob.id, carol.id] }, { emoji: '🚀', users: [bob.id, carol.id, alice.id] }], embeds: [{ type: 'rich', title: 'Release notes — v1.0', description: 'The first stable release of the Nova.', url: 'https://example.com', color: '#23a55a', fields: [{ name: 'Desktop', value: 'React + Vite', inline: true }, { name: 'Mobile', value: 'Capacitor (iOS + Android)', inline: true }, { name: 'Realtime', value: 'Socket.IO + Redis', inline: true }] }] });
   await mkMsg(announcementsId, bob, 'The voice test event moved to <#MUSIC LOUNGE>. See you there!', 60 * 20);
 
   await mkMsg(eventsId, carol, '**Community Game Night** — Saturday 20:00 UTC in <#GAMING>. 🎮', 60 * 30, { reactions: [{ emoji: '🎮', users: [alice.id, bob.id] }] });
@@ -359,7 +390,7 @@ async function main() {
   await mkMsg(designId, alice, 'Love it. The member list collapses below 1100px, and mobile uses the bottom tab bar.', 60 * 24 * 3 - 30);
 
   // #showcase
-  await mkMsg(showcaseId, alice, 'Post your best screenshots of the clone here! 📸', 60 * 24 * 2, { reactions: [{ emoji: '📸', users: [bob.id, carol.id] }] });
+  await mkMsg(showcaseId, alice, 'Post your best screenshots of Nova here! 📸', 60 * 24 * 2, { reactions: [{ emoji: '📸', users: [bob.id, carol.id] }] });
 
   // #support
   await mkMsg(supportId, carol, 'Having trouble joining voice? Make sure microphone permissions are granted in your browser.', 60 * 24 * 2, { pinned: true, reactions: [{ emoji: '🎤', users: [alice.id] }] });
@@ -382,7 +413,7 @@ async function main() {
 
   // ---------- Invite ----------
   await prisma.invite.create({
-    data: { id: generateSnowflake(), code: 'discord-clone', guildId, channelId: generalId, inviterId: alice.id, uses: 3, maxUses: 0, maxAge: 0, expiresAt: null },
+    data: { id: generateSnowflake(), code: 'nova', guildId, channelId: generalId, inviterId: alice.id, uses: 3, maxUses: 0, maxAge: 0, expiresAt: null },
   });
 
   // ---------- Relationships ----------
@@ -439,7 +470,17 @@ async function main() {
   console.log(`Guild: ${guild.name} (${guild.id})`);
   console.log('Accounts (password: password123):');
   for (const u of [alice, bob, carol]) console.log(`  - ${u.email} (${u.username})`);
-  console.log('Invite: http://localhost:3000/invite/discord-clone');
+  console.log('Invite: http://localhost:3000/invite/nova');
+  console.log('');
+  console.log('========== NOVA OWNER (printed once — store it safely) ==========');
+  console.log(`  Login:        ${owner.email} (or ${owner.username})`);
+  console.log(`  Password:     ${ownerPassword}  (must be changed on first login)`);
+  console.log(`  2FA secret:   ${ownerMfaSecret}`);
+  console.log(`  2FA otpauth:  ${authenticator.keyuri(owner.email, 'Nova', ownerMfaSecret)}`);
+  console.log('  Backup codes:');
+  for (const c of ownerBackupCodes) console.log(`    ${c}`);
+  console.log('  Lost access? Run: npm run owner:reset');
+  console.log('=================================================================');
 }
 
 main()

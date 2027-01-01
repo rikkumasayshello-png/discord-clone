@@ -1,7 +1,7 @@
 import { socket } from '../lib/socket';
 import { voice } from '../lib/voice';
 import { sounds, setSoundsMuted } from '../lib/sounds';
-import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Guild, type Message, type VoiceState } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Guild, type Message, type VoiceState } from '@nova/shared';
 import { useStore, THREAD_TYPES, isThreadChannel } from './useStore';
 import { api, errMessage } from '../lib/api';
 
@@ -308,6 +308,9 @@ export function bindSocket() {
     s.openModal('incoming-call', data);
   });
 
+  socket.on('system:broadcast', (data: { message: string; at: string }) => {
+    if (data?.message) useStore.getState().toast(`📣 ${data.message}`, 'info');
+  });
   socket.on('automod:alert', (data: { ruleName: string; content: string }) => {
     useStore.getState().toast(`AutoMod (${data.ruleName}): a message was blocked.`, 'info');
   });

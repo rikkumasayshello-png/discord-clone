@@ -1,6 +1,6 @@
 # Production image: one service serves the API, Socket.IO and the built web app.
-# Build:  docker build -t discord-clone .
-# Run:    docker run -p 4000:4000 -e DATABASE_URL=... -e JWT_SECRET=... discord-clone
+# Build:  docker build -t nova .
+# Run:    docker run -p 4000:4000 -e DATABASE_URL=... -e JWT_SECRET=... nova
 FROM node:22-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app

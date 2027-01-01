@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import type { Request, Response, NextFunction } from 'express';
 import { prisma } from './db';
 import { env } from './env';
-import { generateSnowflake } from '@discord-clone/shared';
+import { generateSnowflake } from '@nova/shared';
 
 export const ACCESS_COOKIE = 'dc_token';
 export const REFRESH_COOKIE = 'dc_refresh';
@@ -145,8 +145,20 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   if (!session || session.revokedAt || session.expiresAt < new Date()) {
     return res.status(401).json({ message: '401: Unauthorized', code: 0 });
   }
+  if (session.user.disabled) {
+    return res.status(403).json({ message: 'This account has been disabled.', code: 40002 });
+  }
   req.user = session.user;
   req.sessionId = session.id;
+  // Maintenance mode: only the platform owner may use the API.
+  try {
+    const { store } = await import('./redis');
+    if (!session.user.platformOwner && (await store().get('platform:maintenance')) === '1' && !req.path.startsWith('/owner')) {
+      return res.status(503).json({ message: 'Nova is under maintenance. Please try again shortly.', code: 0, maintenance: true });
+    }
+  } catch {
+    /* ignore store errors */
+  }
   // Touch lastSeen at most once a minute
   if (Date.now() - session.lastSeenAt.getTime() > 60_000) {
     prisma.session.update({ where: { id: session.id }, data: { lastSeenAt: new Date() } }).catch(() => null);

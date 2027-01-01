@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import type { Channel, Guild, Message, OwnUser, Presence, Relationship, VoiceState } from '@discord-clone/shared';
+import type { Channel, Guild, Message, OwnUser, Presence, Relationship, VoiceState } from '@nova/shared';
 import { get, patch, errMessage } from '../lib/api';
-import { CHANNEL_TYPES } from '@discord-clone/shared';
+import { CHANNEL_TYPES } from '@nova/shared';
 
 export interface ReadState {
   lastMessageId: string | null;

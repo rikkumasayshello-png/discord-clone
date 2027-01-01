@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import type { Channel } from '@discord-clone/shared';
+import type { Channel } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { api } from '../lib/api';
 import { MessageList, TypingIndicator } from './MessageList';

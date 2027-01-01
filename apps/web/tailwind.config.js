@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Discord "2023 refresh" dark palette
+        // Nova "2023 refresh" dark palette
         dc: {
           chat: '#313338',
           chatHover: '#2e3035',

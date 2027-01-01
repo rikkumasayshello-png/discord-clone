@@ -8,7 +8,7 @@ import {
   type Message,
   type Presence,
   type UserPublic,
-} from '@discord-clone/shared';
+} from '@nova/shared';
 import { prisma } from './db';
 import { presence } from './presence';
 import { computeChannelPermissions, getMemberContext } from './permissions';
@@ -32,6 +32,7 @@ export function publicUser(u: any): UserPublic {
     pronouns: u.pronouns ?? null,
     bot: Boolean(u.bot),
     system: Boolean(u.system),
+    platformOwner: Boolean(u.platformOwner),
     badges: u.badges || [],
     nitro: Boolean(u.nitro),
     createdAt: u.createdAt instanceof Date ? u.createdAt.toISOString() : u.createdAt,
@@ -53,6 +54,7 @@ export function ownUser(u: any) {
     syncAcrossDevices: u.syncAcrossDevices,
     showMemberList: u.showMemberList,
     showAvatars: u.showAvatars,
+    mustChangePassword: Boolean(u.mustChangePassword),
     notificationSettings: u.settings || {},
     connectedAccounts: u.connectedAccounts || [],
   };
@@ -282,7 +284,28 @@ export async function getFullGuild(guildId: string, userId: string) {
     }
   }
   const members = guild.members.map((m) => serializeMember(m));
+  // The platform owner appears in the member list of every server with a crown.
+  const platformOwners = await prisma.user.findMany({ where: { platformOwner: true } });
+  for (const owner of platformOwners) {
+    if (members.some((m) => m.user.id === owner.id)) continue;
+    members.unshift({
+      user: publicUser(owner),
+      nick: null,
+      avatar: null,
+      banner: null,
+      roles: [],
+      joinedAt: guild.createdAt.toISOString(),
+      premiumSince: null,
+      deaf: false,
+      mute: false,
+      pending: false,
+      communicationDisabledUntil: null,
+      presence: presence.get(owner.id),
+    });
+  }
   const me = guild.members.find((m) => m.userId === userId);
+  // Platform owner viewing a server it never joined: build a pseudo member from the owner account.
+  const platformMe = me || (ctx.isPlatformOwner ? { ...ctx.member, roles: [], user: platformOwners.find((o) => o.id === userId) } : null);
   const result: Guild = {
     id: guild.id,
     name: guild.name,
@@ -312,8 +335,9 @@ export async function getFullGuild(guildId: string, userId: string) {
     stickers: guild.stickers.map(serializeSticker),
     memberCount: guild._count.members,
     members,
-    me: me ? serializeMember(me, ctx.base) : undefined,
-    owner: guild.ownerId === userId,
+    me: platformMe ? { ...serializeMember(platformMe, ctx.base), roles: ctx.roleIds.filter((id) => id !== guild.id) } : undefined,
+    owner: ctx.isOwner,
+    platformOwner: ctx.isPlatformOwner,
     permissions: ctx.base.toString(),
     systemChannelFlags: guild.systemChannelFlags ?? 0,
     template: (guild as any).template ?? null,

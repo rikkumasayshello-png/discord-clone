@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { CHANNEL_TYPES, MESSAGE_TYPES, generateSnowflake } from '@discord-clone/shared';
+import { CHANNEL_TYPES, MESSAGE_TYPES, generateSnowflake } from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth, verifyAccessToken, ACCESS_COOKIE } from '../auth';
 import { asyncHandler, apiError, rateLimit } from '../middleware';
@@ -121,7 +121,7 @@ router.delete(
     const invite = await prisma.invite.findUnique({ where: { code: req.params.code } });
     if (!invite) return apiError(res, 404, 'Unknown Invite', 10006);
     const { getMemberContext } = await import('../permissions');
-    const { hasPermission, Permissions } = await import('@discord-clone/shared');
+    const { hasPermission, Permissions } = await import('@nova/shared');
     let allowed = invite.inviterId === req.user!.id;
     if (!allowed && invite.guildId) {
       const ctx = await getMemberContext(invite.guildId, req.user!.id);

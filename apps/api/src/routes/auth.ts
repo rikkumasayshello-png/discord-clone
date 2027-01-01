@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import QRCode from 'qrcode';
 import { authenticator } from 'otplib';
-import { generateSnowflake, USERNAME_REGEX } from '@discord-clone/shared';
+import { generateSnowflake, USERNAME_REGEX } from '@nova/shared';
 import { prisma } from '../db';
 import { env } from '../env';
 import {
@@ -101,6 +101,13 @@ router.post(
     if (!user || !(await verifyPassword(String(password), user.passwordHash))) {
       return apiError(res, 400, 'Login or password is invalid.', 50035);
     }
+    if (user.disabled) {
+      return apiError(res, 403, 'This account has been disabled.', 40002);
+    }
+    const platformBan = await prisma.platformBan.findUnique({ where: { userId: user.id } });
+    if (platformBan) {
+      return apiError(res, 403, `You are banned from Nova.${platformBan.reason ? ` Reason: ${platformBan.reason}` : ''}`, 40003);
+    }
     if (user.mfaEnabled) {
       if (!totp) {
         const ticket = jwt.sign({ sub: user.id, purpose: 'mfa' }, env.JWT_SECRET, { expiresIn: '5m' });
@@ -132,6 +139,7 @@ router.post(
     if (payload.purpose !== 'mfa') return apiError(res, 400, 'Invalid ticket.', 50035);
     const user = await prisma.user.findUnique({ where: { id: String(payload.sub) } });
     if (!user) return apiError(res, 400, 'Invalid ticket.', 50035);
+    if (user.disabled) return apiError(res, 403, 'This account has been disabled.', 40002);
     const ok = verifyTotpOrBackup(user, String(code || ''));
     if (!ok) return apiError(res, 400, 'Invalid two-factor authentication code.', 50035, { mfa: true });
     if (ok === 'backup') {

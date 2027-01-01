@@ -8,3 +8,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 );
+
+// PWA: register the service worker in production builds (and when served over HTTPS/localhost).
+if ('serviceWorker' in navigator && (import.meta.env.PROD || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => null);
+  });
+}

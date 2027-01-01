@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Message } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Message } from '@nova/shared';
 import { useStore, findChannelInGuild, isThreadChannel, channelDisplayName, isChannelUnread } from '../store/useStore';
 import { api, errMessage } from '../lib/api';
 import { MessageList, TypingIndicator, openMessageAt } from './MessageList';

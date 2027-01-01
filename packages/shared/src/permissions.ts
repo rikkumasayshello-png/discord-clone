@@ -1,5 +1,5 @@
 /**
- * Discord's real permission bitfield. Bit positions match Discord's documented
+ * Nova's real permission bitfield. Bit positions match Nova's documented
  * values so the bitfield can be shared, exported and reasoned about 1:1.
  */
 export const Permissions = {
@@ -60,7 +60,7 @@ export interface PermissionMeta {
   name: PermissionName;
   label: string;
   description: string;
-  /** Grouping used by the role editor, like Discord's permission categories. */
+  /** Grouping used by the role editor, like Nova's permission categories. */
   group: 'General Server' | 'Membership' | 'Text' | 'Voice' | 'Stage' | 'Advanced';
   /** Implied by ADMINISTRATOR. */
   admin?: boolean;
@@ -124,7 +124,7 @@ export const PERMISSION_LIST: PermissionMeta[] = [
 
 export const ALL_PERMISSIONS: bigint = PERMISSION_LIST.reduce((acc, p) => acc | Permissions[p.name], 0n);
 
-/** Discord's default @everyone permissions for a public server. */
+/** Nova's default @everyone permissions for a public server. */
 export const DEFAULT_EVERYONE_PERMISSIONS: bigint =
   Permissions.VIEW_CHANNEL |
   Permissions.SEND_MESSAGES |
@@ -197,7 +197,7 @@ export interface OverwriteLike {
 }
 
 /**
- * Discord's exact permission overwrite resolution:
+ * Nova's exact permission overwrite resolution:
  * base -> @everyone overwrite -> combined role overwrites (deny then allow) -> member overwrite
  */
 export function computeOverwrittenPermissions(

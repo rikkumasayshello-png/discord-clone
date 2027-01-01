@@ -17,6 +17,7 @@ import invitesRouter from './routes/invites';
 import channelsRouter, { guildChannelCreateRouter } from './routes/channels';
 import voiceRouter from './routes/voice';
 import messagesRouter, { searchRouter, uploadRouter } from './routes/messages';
+import ownerRouter from './routes/owner';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -62,6 +63,7 @@ app.use('/api/search', searchRouter);
 app.use('/api/channels', messagesRouter);
 app.use('/api/channels', channelsRouter);
 app.use('/api/voice', voiceRouter);
+app.use('/api/owner', ownerRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: '404: Not Found', code: 0 });

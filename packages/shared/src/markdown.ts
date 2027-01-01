@@ -1,4 +1,4 @@
-/** Discord-flavoured markdown parser shared by the web client and tests. */
+/** Nova-flavoured markdown parser shared by the web client and tests. */
 
 export type InlineNode =
   | { type: 'text'; text: string }
@@ -100,10 +100,9 @@ export function parseInline(src: string, opts: ParseOptions = {}, depth = 0): In
       }
     }
 
-    // Bold ** or __
-    if ((ch === '*' || ch === '_') && src[i + 1] === ch && src[i + 2] && src[i + 2] !== ' ' && depth < 6) {
-      const marker = ch + ch;
-      const end = findClosing(src, i + 2, marker);
+    // Bold ** only. __ is underline in Nova (see below).
+    if (ch === '*' && src[i + 1] === '*' && src[i + 2] && src[i + 2] !== ' ' && depth < 6) {
+      const end = findClosing(src, i + 2, '**');
       if (end !== -1 && end > i + 2) {
         flush();
         nodes.push({ type: 'strong', children: parseInline(src.slice(i + 2, end), opts, depth + 1) });
@@ -112,9 +111,16 @@ export function parseInline(src: string, opts: ParseOptions = {}, depth = 0): In
       }
     }
 
-    // Underline __ (Discord uses __ for underline; but __ already handled above as bold). Discord: **bold**, *italic*, __underline__, _italic_, ~~strike~~.
-    // Bold uses ** only; __ is underline.
-    // (Handled below by the `_` branch: if double underscore, underline.)
+    // Underline __text__
+    if (ch === '_' && src[i + 1] === '_' && src[i + 2] && src[i + 2] !== ' ' && depth < 6) {
+      const end = findClosing(src, i + 2, '__');
+      if (end !== -1 && end > i + 2) {
+        flush();
+        nodes.push({ type: 'u', children: parseInline(src.slice(i + 2, end), opts, depth + 1) });
+        i = end + 2;
+        continue;
+      }
+    }
 
     // Strikethrough
     if (ch === '~' && src[i + 1] === '~' && depth < 6) {
@@ -160,7 +166,7 @@ export function parseInline(src: string, opts: ParseOptions = {}, depth = 0): In
         if (urlEnd !== -1) {
           const label = src.slice(i + 1, close);
           const url = src.slice(close + 2, urlEnd).trim();
-          if (/^(https?:\/\/|mailto:|discord:\/\/)/i.test(url) || url.startsWith('/')) {
+          if (/^(https?:\/\/|mailto:|nova:\/\/)/i.test(url) || url.startsWith('/')) {
             flush();
             nodes.push({ type: 'link', url, children: parseInline(label, opts, depth + 1) });
             i = urlEnd + 1;
@@ -398,7 +404,7 @@ export function parseMarkdown(src: string, opts: ParseOptions = {}): BlockNode[]
       flushPara();
       const ordered = /\d/.test(listMatch[2]);
       const items: InlineNode[][] = [];
-      // include previous paragraph as first item if the list starts immediately (Discord behaviour)
+      // include previous paragraph as first item if the list starts immediately (Nova behaviour)
       while (i < lines.length) {
         const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(lines[i]);
         if (!m) break;
@@ -442,7 +448,7 @@ export function extractMentions(content: string): {
   return { users: [...users], roles: [...roles], channels: [...channels], everyone };
 }
 
-/** Format a Discord timestamp node for display. */
+/** Format a Nova timestamp node for display. */
 export function formatTimestamp(unix: number, style: string, locale = 'en-US'): string {
   const d = new Date(unix * 1000);
   const now = Date.now();

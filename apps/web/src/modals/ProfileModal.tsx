@@ -6,7 +6,7 @@ import { Avatar, Spinner, formatLongDate } from '../components/common';
 import { useMenu, type MenuItem } from '../components/ContextMenu';
 
 const BADGE_META: Record<string, { label: string; emoji: string; color: string }> = {
-  staff: { label: 'Discord Staff', emoji: '🛠️', color: '#5865f2' },
+  staff: { label: 'Nova Staff', emoji: '🛠️', color: '#5865f2' },
   partner: { label: 'Partnered Server Owner', emoji: '🤝', color: '#5865f2' },
   hypesquad_bravery: { label: 'HypeSquad Bravery', emoji: '🦁', color: '#f04747' },
   hypesquad_brilliance: { label: 'HypeSquad Brilliance', emoji: '💡', color: '#f0b232' },
@@ -18,7 +18,17 @@ const BADGE_META: Record<string, { label: string; emoji: string; color: string }
   verified_developer: { label: 'Verified Bot Developer', emoji: '🤖', color: '#23a55a' },
   nitro: { label: 'Nitro Subscriber', emoji: '💎', color: '#ff73fa' },
   server_booster: { label: 'Server Booster', emoji: '🚀', color: '#ff73fa' },
+  owner: { label: 'Nova Owner', emoji: '👑', color: '#f0b232' },
 };
+
+export function OwnerCrown({ size = 14, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="#f0b232" className={className} aria-hidden="true">
+      <path d="M3 18h18v2H3v-2Zm0-9 4.5 3.5L12 6l4.5 6.5L21 9l-1.5 7h-15L3 9Z" />
+      <circle cx="3" cy="8" r="1.6" /><circle cx="12" cy="5" r="1.6" /><circle cx="21" cy="8" r="1.6" />
+    </svg>
+  );
+}
 
 export function ProfileModal({ data, onClose }: { data: { userId: string; guildId?: string | null; x?: number; y?: number }; onClose: () => void }) {
   const me = useStore((s) => s.user)!;
@@ -107,9 +117,12 @@ export function ProfileModal({ data, onClose }: { data: { userId: string; guildI
                     {member?.nick && user.globalName && <span className="block text-sm font-medium text-dc-text">{user.globalName}</span>}
                     {!member?.nick && (user.globalName || user.username)}
                   </div>
-                  <div className="truncate text-sm text-dc-text">
-                    {user.username}
-                    {user.discriminator && user.discriminator !== '0' ? `#${user.discriminator}` : ''}
+                  <div className="flex items-center gap-1.5 truncate text-sm text-dc-text">
+                    {user.platformOwner && <OwnerCrown size={14} />}
+                    <span className="truncate">
+                      {user.username}
+                      {user.discriminator && user.discriminator !== '0' ? `#${user.discriminator}` : ''}
+                    </span>
                   </div>
                 </div>
                 {!isSelf && <button onClick={sendMessage} className="dc-btn dc-btn-primary !px-3 !py-1.5 text-[13px]">Message</button>}
@@ -125,6 +138,11 @@ export function ProfileModal({ data, onClose }: { data: { userId: string; guildI
             </div>
 
             <div className="mt-3 flex flex-wrap gap-1.5">
+              {user.platformOwner && !(user.badges || []).includes('owner') && (
+                <span title="Nova Owner" className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: '#f0b23233' }}>
+                  <OwnerCrown size={16} />
+                </span>
+              )}
               {(user.badges || []).map((b: string) => {
                 const meta = BADGE_META[b] || { label: b, emoji: '🏅', color: '#5865f2' };
                 return (
@@ -144,7 +162,7 @@ export function ProfileModal({ data, onClose }: { data: { userId: string; guildI
                 <div className="mt-1 text-dc-text">{formatLongDate(member?.joinedAt || user.createdAt)}</div>
               </div>
               <div className="rounded-lg bg-[#111214] p-2.5">
-                <div className="font-bold uppercase tracking-wide text-dc-textMuted">Discord Member Since</div>
+                <div className="font-bold uppercase tracking-wide text-dc-textMuted">Nova Member Since</div>
                 <div className="mt-1 text-dc-text">{formatLongDate(user.createdAt)}</div>
               </div>
             </div>

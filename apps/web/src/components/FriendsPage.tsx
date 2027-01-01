@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, type Relationship, type UserPublic } from '@discord-clone/shared';
+import { CHANNEL_TYPES, type Relationship, type UserPublic } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { Avatar, Spinner } from './common';
 import { api, del, errMessage, post, put } from '../lib/api';
@@ -157,7 +157,7 @@ export function FriendsPage() {
           {friendsTab === 'add' ? (
             <div className="max-w-2xl">
               <h2 className="mb-2 text-[16px] font-semibold uppercase tracking-wide text-dc-header">Add Friend</h2>
-              <p className="mb-3 text-[14px] text-dc-textMuted">You can add friends with their Discord username. Type a username to search.</p>
+              <p className="mb-3 text-[14px] text-dc-textMuted">You can add friends with their Nova username. Type a username to search.</p>
               <div className={clsx('flex items-center rounded-lg border p-1', addMsg ? (addMsg.ok ? 'border-dc-success' : 'border-dc-danger') : 'border-[#1e1f22] bg-dc-inputBg')}>
                 <input
                   autoFocus
@@ -169,7 +169,7 @@ export function FriendsPage() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && addInput.trim()) void sendRequest(addInput.trim().replace(/^@/, ''));
                   }}
-                  placeholder="You can add friends with their Discord username."
+                  placeholder="You can add friends with their Nova username."
                   className="flex-1 bg-transparent px-3 py-2 text-[15px] text-dc-text placeholder:text-[#6d6f78]"
                 />
                 <button disabled={!addInput.trim()} onClick={() => void sendRequest(addInput.trim().replace(/^@/, ''))} className={clsx('dc-btn dc-btn-primary !py-2', !addInput.trim() && 'opacity-50')}>

@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { CHANNEL_TYPES, Permissions, hasPermission, type VoiceState } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type VoiceState } from '@nova/shared';
 import { parse as parseCookie } from 'cookie';
 import { prisma } from './db';
 import { ACCESS_COOKIE, verifyAccessToken } from './auth';

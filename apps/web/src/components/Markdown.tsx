@@ -10,7 +10,7 @@ import {
   type ParseOptions,
   type Channel,
   type Guild,
-} from '@discord-clone/shared';
+} from '@nova/shared';
 import { useStore } from '../store/useStore';
 
 export interface MarkdownCtx {

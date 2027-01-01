@@ -10,7 +10,7 @@ import {
   MAX_GROUP_DM_RECIPIENTS,
   generateSnowflake,
   USERNAME_REGEX,
-} from '@discord-clone/shared';
+} from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth, hashPassword, verifyPassword, sha256, revokeSession } from '../auth';
 import { asyncHandler, apiError, rateLimit } from '../middleware';
@@ -67,12 +67,14 @@ router.get(
         orderBy: { createdAt: 'desc' },
       }),
     ]);
+    // The platform owner can open every server, including servers it never joined.
+    const allGuildIds = req.user!.platformOwner ? (await prisma.guild.findMany({ select: { id: true } })).map((g) => g.id) : guildMemberships.map((m) => m.guildId);
     res.json({
       user: ownUser(req.user),
       relationships,
       readStates: readStates.map((r) => ({ channelId: r.channelId, lastMessageId: r.lastMessageId, mentionCount: r.mentionCount, muted: r.muted })),
       notificationSettings,
-      guildIds: guildMemberships.map((m) => m.guildId),
+      guildIds: allGuildIds,
       dms: dmChannels.map((c) => serializeChannel(c)),
       sessionId: req.sessionId,
     });
@@ -188,8 +190,22 @@ router.post(
     if (req.user!.passwordHash && !(await verifyPassword(String(currentPassword || ''), req.user!.passwordHash))) {
       return apiError(res, 400, 'Your current password is incorrect.', 50035);
     }
-    await prisma.user.update({ where: { id: req.user!.id }, data: { passwordHash: await hashPassword(String(newPassword)) } });
-    res.json({ ok: true });
+    const updated = await prisma.user.update({ where: { id: req.user!.id }, data: { passwordHash: await hashPassword(String(newPassword)), mustChangePassword: false } });
+    res.json({ ok: true, user: ownUser(updated) });
+  }),
+);
+
+// Forced password change on first login (owner account seeded by the seed script).
+router.post(
+  '/@me/force-password',
+  rateLimit('force-password', 10, 600),
+  asyncHandler(async (req, res) => {
+    const { newPassword } = req.body || {};
+    if (!newPassword || String(newPassword).length < 8) return apiError(res, 400, 'Password must be at least 8 characters.', 50035);
+    if (String(newPassword).length > 72) return apiError(res, 400, 'Password must be 72 characters or fewer.', 50035);
+    if (!req.user!.mustChangePassword) return apiError(res, 400, 'Your password does not need to be changed.', 50035);
+    const updated = await prisma.user.update({ where: { id: req.user!.id }, data: { passwordHash: await hashPassword(String(newPassword)), mustChangePassword: false } });
+    res.json({ ok: true, user: ownUser(updated) });
   }),
 );
 
@@ -244,7 +260,7 @@ router.post(
   '/@me/2fa/setup',
   asyncHandler(async (req, res) => {
     const secret = authenticator.generateSecret();
-    const otpauth = authenticator.keyuri(req.user!.email, 'Discord', secret);
+    const otpauth = authenticator.keyuri(req.user!.email, 'Nova', secret);
     const qr = await QRCode.toDataURL(otpauth, { margin: 1, width: 200, color: { dark: '#313338', light: '#ffffff' } });
     const backupCodes = Array.from({ length: 10 }, () => crypto.randomBytes(5).toString('hex').toUpperCase().replace(/(.{5})/, '$1-$1'));
     await prisma.user.update({

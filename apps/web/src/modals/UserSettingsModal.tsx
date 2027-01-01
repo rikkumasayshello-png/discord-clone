@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { LOCALES } from '@discord-clone/shared';
+import { LOCALES } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { Avatar, Field, Spinner, Toggle, formatLongDate } from '../components/common';
 import { api, errMessage, patch, post, del, uploadAttachments } from '../lib/api';
@@ -697,7 +697,7 @@ function AdvancedSection() {
           <button
             className="dc-btn dc-btn-secondary !py-1.5 text-[13px]"
             onClick={async () => {
-              const up = await uploadAttachments([new File([JSON.stringify({ theme: me.theme, locale: me.locale, messageDisplay: me.messageDisplay }, null, 2)], 'discord-settings.json', { type: 'application/json' })]);
+              const up = await uploadAttachments([new File([JSON.stringify({ theme: me.theme, locale: me.locale, messageDisplay: me.messageDisplay }, null, 2)], 'nova-settings.json', { type: 'application/json' })]);
               void up;
             }}
           >
@@ -705,7 +705,7 @@ function AdvancedSection() {
           </button>
         </div>
       </Card>
-      <p className="text-xs text-dc-textMuted">Build v1.0 · Local clone. Voice mesh uses STUN only; configure LiveKit for an SFU.</p>
+      <p className="text-xs text-dc-textMuted">Build v1.0 · Voice calls use WebRTC. Configure LiveKit for an SFU.</p>
     </>
   );
 }

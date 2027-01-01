@@ -10,7 +10,7 @@ import {
   VANITY_REGEX,
   generateSnowflake,
   hasPermission,
-} from '@discord-clone/shared';
+} from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth } from '../auth';
 import { asyncHandler, apiError } from '../middleware';
@@ -300,7 +300,7 @@ router.delete(
   asyncHandler(async (req, res) => {
     const ctx = await guildCtx(req);
     if (!ctx) return apiError(res, 404, 'Unknown Guild', 10004);
-    if (ctx.guild.ownerId !== req.user!.id) return apiError(res, 403, 'Missing Permissions', 50013);
+    if (ctx.guild.ownerId !== req.user!.id && !req.user!.platformOwner) return apiError(res, 403, 'Missing Permissions', 50013);
     if (String(req.body?.confirmName || req.query.confirm || '') !== ctx.guild.name && req.body?.confirm !== true) {
       return apiError(res, 400, 'Server name confirmation does not match.', 50035);
     }
@@ -390,7 +390,7 @@ router.patch(
     if (b.nick !== undefined) {
       const allowed = (isSelf && hasPermission(ctx.base, Permissions.CHANGE_NICKNAME)) || hasPermission(ctx.base, Permissions.MANAGE_NICKNAMES);
       if (!allowed) return apiError(res, 403, 'Missing Permissions', 50013);
-      if (!isSelf && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId)) return apiError(res, 403, 'Missing Permissions', 50013);
+      if (!isSelf && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId, Boolean((target as any).user?.platformOwner))) return apiError(res, 403, 'Missing Permissions', 50013);
       data.nick = b.nick ? String(b.nick).slice(0, 32) : null;
       changes.push({ key: 'nick', oldValue: target.nick, newValue: data.nick });
     }
@@ -410,7 +410,7 @@ router.patch(
     }
     if (b.communicationDisabledUntil !== undefined) {
       if (!hasPermission(ctx.base, Permissions.MODERATE_MEMBERS)) return apiError(res, 403, 'Missing Permissions', 50013);
-      if (!isSelf && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId)) return apiError(res, 403, 'Missing Permissions', 50013);
+      if (!isSelf && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId, Boolean((target as any).user?.platformOwner))) return apiError(res, 403, 'Missing Permissions', 50013);
       if (b.communicationDisabledUntil === null) data.communicationDisabledUntil = null;
       else {
         const until = new Date(b.communicationDisabledUntil);
@@ -421,7 +421,7 @@ router.patch(
     }
     if (Array.isArray(b.roles)) {
       if (!hasPermission(ctx.base, Permissions.MANAGE_ROLES)) return apiError(res, 403, 'Missing Permissions', 50013);
-      if (!canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId)) return apiError(res, 403, 'Missing Permissions', 50013);
+      if (!canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId, Boolean((target as any).user?.platformOwner))) return apiError(res, 403, 'Missing Permissions', 50013);
       const guildRoles = new Map(ctx.guild.roles.map((r: any) => [r.id, r]));
       const wanted = new Set<string>(b.roles.filter((id: string) => guildRoles.has(id) && id !== ctx.guild.id));
       for (const rid of wanted) {
@@ -462,10 +462,10 @@ router.delete(
     if (!ctx) return apiError(res, 404, 'Unknown Guild', 10004);
     if (!hasPermission(ctx.base, Permissions.KICK_MEMBERS)) return apiError(res, 403, 'Missing Permissions', 50013);
     const targetId = req.params.userId;
-    const target = await prisma.guildMember.findUnique({ where: { guildId_userId: { guildId: ctx.guild.id, userId: targetId } }, include: { roles: true } });
+    const target = await prisma.guildMember.findUnique({ where: { guildId_userId: { guildId: ctx.guild.id, userId: targetId } }, include: { roles: true, user: true } });
     if (!target) return apiError(res, 404, 'Unknown Member', 10007);
     if (targetId === req.user!.id) return apiError(res, 400, 'You cannot kick yourself.', 50035);
-    if (!canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId)) return apiError(res, 403, 'Missing Permissions', 50013);
+    if (!canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId, Boolean((target as any).user?.platformOwner))) return apiError(res, 403, 'Missing Permissions', 50013);
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.slice(0, 512) : typeof req.query.reason === 'string' ? req.query.reason.slice(0, 512) : null;
     await prisma.guildMember.delete({ where: { guildId_userId: { guildId: ctx.guild.id, userId: targetId } } });
     await writeAudit({ guildId: ctx.guild.id, actionType: AuditTypes.MEMBER_KICK, actorId: req.user!.id, targetId, reason });
@@ -508,8 +508,10 @@ router.put(
     if (!hasPermission(ctx.base, Permissions.BAN_MEMBERS)) return apiError(res, 403, 'Missing Permissions', 50013);
     const targetId = req.params.userId;
     if (targetId === req.user!.id) return apiError(res, 400, 'You cannot ban yourself.', 50035);
-    const target = await prisma.guildMember.findUnique({ where: { guildId_userId: { guildId: ctx.guild.id, userId: targetId } }, include: { roles: true } });
-    if (target && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId)) return apiError(res, 403, 'Missing Permissions', 50013);
+    const target = await prisma.guildMember.findUnique({ where: { guildId_userId: { guildId: ctx.guild.id, userId: targetId } }, include: { roles: true, user: true } });
+    if (target && !canActOnMember(ctx, target.roles.map((r) => r.roleId), ctx.guild.ownerId === targetId, Boolean((target as any).user?.platformOwner))) return apiError(res, 403, 'Missing Permissions', 50013);
+    const targetUser = (target as any)?.user ?? (await prisma.user.findUnique({ where: { id: targetId }, select: { platformOwner: true } }));
+    if (targetUser?.platformOwner) return apiError(res, 403, 'The Nova Owner can not be banned.', 50013);
     if (ctx.guild.ownerId === targetId) return apiError(res, 403, 'Missing Permissions', 50013);
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.slice(0, 512) : null;
     await prisma.ban.upsert({

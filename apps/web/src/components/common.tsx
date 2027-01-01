@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import clsx from 'clsx';
-import type { Presence } from '@discord-clone/shared';
-import { DEFAULT_AVATAR_COLORS } from '@discord-clone/shared';
+import type { Presence } from '@nova/shared';
+import { DEFAULT_AVATAR_COLORS } from '@nova/shared';
 
 export function colorForId(id: string) {
   let h = 0;
@@ -212,7 +212,7 @@ export function Field({ label, hint, error, children, required }: { label: strin
   );
 }
 
-/** Format a timestamp like Discord: Today at 14:03, Yesterday at …, or a date. */
+/** Format a timestamp like Nova: Today at 14:03, Yesterday at …, or a date. */
 export function formatMessageTime(iso: string, opts: { full?: boolean } = {}) {
   const d = new Date(iso);
   const now = new Date();

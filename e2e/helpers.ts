@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 
 export const SEED_EMAIL = 'alice@example.com';
 export const SEED_PASSWORD = 'password123';
-export const SEED_GUILD = 'Discord Clone Community';
+export const SEED_GUILD = 'Nova Clone Community';
 
 /** Log in through the UI and wait for the app shell (server rail) to render. */
 export async function login(page: Page, login = SEED_EMAIL, password = SEED_PASSWORD) {

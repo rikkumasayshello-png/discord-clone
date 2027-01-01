@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { post, errMessage } from './lib/api';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { api } from './lib/api';
 import { connectSocket, disconnectSocket } from './lib/socket';
@@ -81,7 +82,7 @@ function Root() {
       <div className="flex h-dvh w-full items-center justify-center bg-dc-chat text-dc-text">
         <div className="flex flex-col items-center gap-3">
           <Spinner size={32} />
-          <span className="text-sm text-dc-textMuted">Connecting to Discord…</span>
+          <span className="text-sm text-dc-textMuted">Connecting to Nova…</span>
         </div>
       </div>
     );
@@ -107,7 +108,61 @@ function Root() {
     );
   }
 
+  if (user.mustChangePassword) {
+    return <ForcePasswordChange />;
+  }
+
   return <AppLayout />;
+}
+
+/** Blocking screen shown after the seeded owner's first login. */
+function ForcePasswordChange() {
+  const user = useStore((s) => s.user)!;
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password.length < 8) return setError('Password must be 8 to 72 characters long.');
+    if (password !== confirm) return setError('Passwords do not match.');
+    setBusy(true);
+    try {
+      const res = await post('/api/users/@me/force-password', { newPassword: password });
+      if (res?.user) useStore.getState().patchUser(res.user);
+      else {
+        const me = await api('/api/users/@me');
+        if (me?.user) useStore.getState().patchUser(me.user);
+      }
+    } catch (err) {
+      setError(errMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex min-h-dvh w-full items-center justify-center bg-gradient-to-br from-[#404eed] via-[#5865f2] to-[#3c45a5] px-4">
+      <form onSubmit={submit} className="w-full max-w-[440px] rounded-xl bg-[#313338] p-6 shadow-dc-elevation-high sm:p-8">
+        <h1 className="text-center text-2xl font-bold text-dc-header">Change your password</h1>
+        <p className="mt-1 text-center text-sm text-dc-textMuted">
+          {user.username === 'owner' ? 'The Nova Owner account must set a new password before continuing.' : 'Your password must be changed before you continue.'}
+        </p>
+        {error && <div className="mt-4 rounded bg-[#f23f43]/15 px-3 py-2 text-sm text-[#ffb3b5]">{error}</div>}
+        <label className="mt-4 block">
+          <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-dc-textMuted">New Password <span className="text-dc-danger">*</span></span>
+          <input className="dc-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" autoFocus required />
+        </label>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-dc-textMuted">Confirm New Password <span className="text-dc-danger">*</span></span>
+          <input className="dc-input" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
+        </label>
+        <button type="submit" className="dc-btn dc-btn-primary mt-5 w-full !py-2.5 text-[15px]" disabled={busy}>
+          {busy ? <Spinner size={18} /> : null}Update Password
+        </button>
+      </form>
+    </div>
+  );
 }
 
 export default function App() {

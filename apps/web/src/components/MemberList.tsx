@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import clsx from 'clsx';
-import { Permissions, TIMEOUT_MAX_MS, hasPermission, type Guild, type GuildMember } from '@discord-clone/shared';
+import { Permissions, TIMEOUT_MAX_MS, hasPermission, type Guild, type GuildMember } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { Avatar } from './common';
+import { OwnerCrown } from '../modals/ProfileModal';
 import { useMenu, type MenuItem } from './ContextMenu';
 import { api, errMessage, post, put, del } from '../lib/api';
 
@@ -152,6 +153,12 @@ export function MemberList({ guildId, channelId }: { guildId: string; channelId?
             <span className="truncate text-[15px] font-medium leading-5" style={{ color: role?.color || undefined }}>
               {memberName(m)}
             </span>
+            {m.user.platformOwner && (
+              <span className="flex shrink-0 items-center gap-0.5" title="Nova Owner">
+                <OwnerCrown size={13} />
+                <span className="rounded bg-gradient-to-r from-[#f0b232] to-[#ff73fa] px-1 text-[10px] font-bold uppercase leading-4 text-black">Owner</span>
+              </span>
+            )}
             {m.user.bot && <span className="rounded bg-dc-blurple px-1 text-[10px] font-semibold uppercase leading-4 text-white">BOT</span>}
             {m.communicationDisabledUntil && new Date(m.communicationDisabledUntil).getTime() > Date.now() && <span className="text-[11px] text-dc-danger">Timed out</span>}
           </div>

@@ -20,6 +20,8 @@ import {
   AddToGroupDMModal,
 } from './MiscModals';
 import { LeaveGuildConfirm } from '../components/ServerRail';
+import { OwnerConsole } from './OwnerConsole';
+import { ShortcutsModal, InboxModal, PinsModal } from './ExtraModals';
 
 export function ModalHost() {
   const modal = useStore((s) => s.modal);
@@ -73,6 +75,14 @@ export function ModalHost() {
       return <CreateGroupDMModal onClose={close} />;
     case 'add-to-group-dm':
       return <AddToGroupDMModal data={{ channelId: d.channelId }} onClose={close} />;
+    case 'owner-console':
+      return <OwnerConsole data={d} onClose={close} />;
+    case 'shortcuts':
+      return <ShortcutsModal onClose={close} />;
+    case 'inbox':
+      return <InboxModal onClose={close} />;
+    case 'pins':
+      return <PinsModal onClose={close} />;
     default:
       return null;
   }

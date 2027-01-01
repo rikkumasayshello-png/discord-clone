@@ -1,4 +1,4 @@
-import type { Activity, Presence } from '@discord-clone/shared';
+import type { Activity, Presence } from '@nova/shared';
 
 export interface PresenceRecord {
   status: 'online' | 'idle' | 'dnd' | 'invisible';

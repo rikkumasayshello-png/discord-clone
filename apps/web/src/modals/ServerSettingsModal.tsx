@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, LOCALES, PERMISSION_LIST, Permissions, hasPermission, type GuildRole } from '@discord-clone/shared';
+import { CHANNEL_TYPES, LOCALES, PERMISSION_LIST, Permissions, hasPermission, type GuildRole } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { Field, Spinner, ConfirmModal } from '../components/common';
 import { api, del, errMessage, patch, post, put, uploadAttachments } from '../lib/api';
@@ -171,7 +171,7 @@ function OverviewTab({ guildId }: { guildId: string }) {
             <select className="dc-input" value={verificationLevel} onChange={(e) => setVerificationLevel(Number(e.target.value))}>
               <option value={0}>None — unrestricted</option>
               <option value={1}>Low — must have verified email on account</option>
-              <option value={2}>Medium — registered on Discord for longer than 5 minutes</option>
+              <option value={2}>Medium — registered on Nova for longer than 5 minutes</option>
               <option value={3}>High — member of the server for longer than 10 minutes</option>
               <option value={4}>Highest — verified phone number</option>
             </select>
@@ -968,7 +968,7 @@ function VanityTab({ guildId }: { guildId: string }) {
         <p className="mb-3 text-sm text-dc-textMuted">Set a memorable invite link for your server. Letters, numbers and dashes only (2–32 characters).</p>
         <Field label="Vanity URL Code">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-dc-textMuted">discord-clone.gg/</span>
+            <span className="text-sm text-dc-textMuted">nova.gg/</span>
             <input className="dc-input flex-1 font-mono" value={code} onChange={(e) => setCode(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} maxLength={32} placeholder="my-awesome-server" />
           </div>
         </Field>

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { AccessToken } from 'livekit-server-sdk';
-import { CHANNEL_TYPES, Permissions, hasPermission } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission } from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth } from '../auth';
 import { asyncHandler, apiError } from '../middleware';

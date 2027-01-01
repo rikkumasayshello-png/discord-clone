@@ -55,7 +55,7 @@ img {
   -webkit-user-drag: none;
 }
 
-/* Scrollbars — thin, dark, Discord-like */
+/* Scrollbars — thin, dark, Nova-like */
 .dc-scroll {
   scrollbar-width: thin;
   scrollbar-color: #1a1b1e transparent;
@@ -165,7 +165,7 @@ img {
   white-space: pre;
 }
 
-/* highlight.js tokens (Discord-ish palette) */
+/* highlight.js tokens (Nova-ish palette) */
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-literal,

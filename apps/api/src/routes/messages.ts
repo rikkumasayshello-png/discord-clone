@@ -7,7 +7,7 @@ import {
   generateSnowflake,
   hasPermission,
   type Embed,
-} from '@discord-clone/shared';
+} from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth } from '../auth';
 import { asyncHandler, apiError, rateLimit } from '../middleware';
@@ -100,7 +100,7 @@ async function buildEmbeds(content: string): Promise<Embed[]> {
       }
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 2500);
-      const resp = await fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; DiscordCloneBot/1.0)' } });
+      const resp = await fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; NovaCloneBot/1.0)' } });
       clearTimeout(timer);
       const type = resp.headers.get('content-type') || '';
       if (!type.includes('text/html')) continue;

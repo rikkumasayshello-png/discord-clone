@@ -1,4 +1,4 @@
-# Local infrastructure for the Discord clone.
+# Local infrastructure for the Nova clone.
 #   docker compose up -d
 # Then copy .env.example to .env and adjust as needed.
 #
@@ -11,25 +11,25 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: discord-clone-postgres
+    container_name: nova-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: discord
+      POSTGRES_DB: nova
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d discord']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d nova']
       interval: 5s
       timeout: 5s
       retries: 10
 
   redis:
     image: redis:7-alpine
-    container_name: discord-clone-redis
+    container_name: nova-redis
     restart: unless-stopped
     command: ['redis-server', '--appendonly', 'no']
     ports:
@@ -42,7 +42,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    container_name: discord-clone-minio
+    container_name: nova-minio
     restart: unless-stopped
     command: server /data --console-address ':9001'
     environment:
@@ -62,21 +62,21 @@ services:
   # Creates the default bucket and makes it publicly readable for /uploads URLs.
   minio-init:
     image: minio/mc:latest
-    container_name: discord-clone-minio-init
+    container_name: nova-minio-init
     depends_on:
       minio:
         condition: service_healthy
     entrypoint: >
       /bin/sh -c "
       mc alias set local http://minio:9000 minioadmin minioadmin &&
-      mc mb --ignore-existing local/discord-clone &&
-      mc anonymous set download local/discord-clone &&
+      mc mb --ignore-existing local/nova &&
+      mc anonymous set download local/nova &&
       echo 'MinIO bucket ready';
       "
 
   livekit:
     image: livekit/livekit-server:latest
-    container_name: discord-clone-livekit
+    container_name: nova-livekit
     restart: unless-stopped
     command: ['--dev', '--bind', '0.0.0.0']
     environment:

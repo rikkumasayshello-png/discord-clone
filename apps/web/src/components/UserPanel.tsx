@@ -6,7 +6,7 @@ import { voice } from '../lib/voice';
 import { Avatar, STATUS_COLORS } from './common';
 import { useMenu } from './ContextMenu';
 import { channelDisplayName } from '../store/useStore';
-import { CHANNEL_TYPES } from '@discord-clone/shared';
+import { CHANNEL_TYPES } from '@nova/shared';
 
 export function UserPanel({ ringColor = '#232428' }: { ringColor?: string }) {
   const user = useStore((s) => s.user)!;
@@ -101,7 +101,15 @@ export function UserPanel({ ringColor = '#232428' }: { ringColor?: string }) {
         <button onClick={openStatusMenu} className="flex min-w-0 flex-1 items-center gap-2 rounded px-1 py-1 text-left hover:bg-dc-channelHover">
           <Avatar user={user} size={32} status={status} ringColor={ringColor} />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold leading-[1.1] text-dc-header">{user.globalName || user.username}</div>
+            <div className="flex items-center gap-1 truncate text-[13px] font-semibold leading-[1.1] text-dc-header">
+              {user.platformOwner && (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#f0b232" className="shrink-0" aria-label="Nova Owner">
+                  <path d="M3 18h18v2H3v-2Zm0-9 4.5 3.5L12 6l4.5 6.5L21 9l-1.5 7h-15L3 9Z" />
+                  <circle cx="3" cy="8" r="1.6" /><circle cx="12" cy="5" r="1.6" /><circle cx="21" cy="8" r="1.6" />
+                </svg>
+              )}
+              <span className="truncate">{user.globalName || user.username}</span>
+            </div>
             <div className="truncate text-[11px] leading-tight text-dc-textMuted">{customStatus?.emoji ? `${customStatus.emoji} ` : ''}{customStatus?.text || `#${user.discriminator || '0'}`}</div>
           </div>
         </button>

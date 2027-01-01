@@ -1,4 +1,4 @@
-/** Curated Unicode emoji set with Discord-like category groups and search keywords. */
+/** Curated Unicode emoji set with Nova-like category groups and search keywords. */
 export interface EmojiEntry {
   emoji: string;
   name: string;

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type GuildMember } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type GuildMember } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { voice } from '../lib/voice';
 import { api, errMessage } from '../lib/api';
@@ -45,7 +45,7 @@ function Tile({ stream, name, avatarUser, muted, speaking, isSelf, large, sub }:
   );
 }
 
-const EMPTY_VOICE_STATES: import('@discord-clone/shared').VoiceState[] = [];
+const EMPTY_VOICE_STATES: import('@nova/shared').VoiceState[] = [];
 
 export function VoiceChannelView({ channel, guildId }: { channel: Channel; guildId?: string | null }) {
   const me = useStore((s) => s.user)!;

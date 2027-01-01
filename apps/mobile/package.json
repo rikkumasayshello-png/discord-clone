@@ -1,5 +1,5 @@
 {
-  "name": "@discord-clone/mobile",
+  "name": "@nova/mobile",
   "version": "1.0.0",
   "private": true,
   "description": "Capacitor wrapper that ships the exact same web UI to iOS and Android with native chrome.",

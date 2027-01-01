@@ -1,5 +1,5 @@
 {
-  "name": "@discord-clone/api",
+  "name": "@nova/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -11,14 +11,16 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push --skip-generate",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "owner:reset": "tsx prisma/owner-reset.ts",
+    "test:unit": "tsx prisma/unit-tests.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.700.0",
-    "@discord-clone/shared": "*",
+    "@nova/shared": "*",
     "@prisma/client": "^6.1.0",
     "@socket.io/redis-adapter": "^8.3.0",
     "bcryptjs": "^2.4.3",

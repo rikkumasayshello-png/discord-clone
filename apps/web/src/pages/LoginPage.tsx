@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { api, errMessage, post } from '../lib/api';
 import { useStore } from '../store/useStore';
 import { Spinner } from '../components/common';
-import { DiscordLogo } from '../components/ServerRail';
+import { NovaLogo } from '../components/ServerRail';
 
 type Mode = 'login' | 'register' | 'mfa';
 
@@ -99,8 +99,8 @@ export function LoginPage({ onSuccess, notice }: { onSuccess?: () => void; notic
       {bg}
       <div className="relative w-full max-w-[520px]">
         <div className="mb-6 flex items-center justify-center gap-2 text-white">
-          <DiscordLogo size={34} />
-          <span className="text-xl font-bold tracking-tight">Discord</span>
+          <NovaLogo size={34} />
+          <span className="text-xl font-bold tracking-tight">Nova</span>
         </div>
         <div className="rounded-xl bg-[#313338] p-6 shadow-dc-elevation-high sm:p-8">
           {mode === 'login' && (
@@ -202,7 +202,7 @@ export function LoginPage({ onSuccess, notice }: { onSuccess?: () => void; notic
             </form>
           )}
         </div>
-        <p className={clsx('mt-4 text-center text-xs text-white/70')}>A full-featured local Discord clone · chat, voice, screen share, roles, threads, reactions and more.</p>
+        <p className={clsx('mt-4 text-center text-xs text-white/70')}>Nova · chat, voice, screen share, roles, threads, reactions and more.</p>
       </div>
     </div>
   );

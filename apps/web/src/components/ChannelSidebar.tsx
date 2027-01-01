@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Guild } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type Channel, type Guild } from '@nova/shared';
 import { useStore, isChannelUnread, THREAD_TYPES } from '../store/useStore';
 import { useMenu, type MenuItem } from './ContextMenu';
 import { UserPanel } from './UserPanel';

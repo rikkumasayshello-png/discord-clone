@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES } from '@discord-clone/shared';
+import { CHANNEL_TYPES } from '@nova/shared';
 import { useStore, channelDisplayName, isChannelUnread } from '../store/useStore';
 import { UserPanel } from './UserPanel';
 import { Avatar } from './common';

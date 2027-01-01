@@ -1,5 +1,5 @@
 {
-  "name": "@discord-clone/web",
+  "name": "@nova/web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@discord-clone/shared": "*",
+    "@nova/shared": "*",
     "clsx": "^2.1.1",
     "highlight.js": "^11.11.1",
     "lucide-react": "^0.469.0",

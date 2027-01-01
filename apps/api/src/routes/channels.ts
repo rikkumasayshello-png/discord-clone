@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { CHANNEL_TYPES, Permissions, generateSnowflake, hasPermission, type Channel } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, generateSnowflake, hasPermission, type Channel } from '@nova/shared';
 import { prisma } from '../db';
 import { requireAuth } from '../auth';
 import { asyncHandler, apiError, rateLimit } from '../middleware';
@@ -262,7 +262,7 @@ router.delete(
     const leaving = req.params.userId === req.user!.id;
     if (!leaving && ch.ownerId !== req.user!.id) return apiError(res, 403, 'Missing Permissions', 50013);
     if (ch.type === CHANNEL_TYPES.DM) {
-      // Closing a 1:1 DM hides it for the caller (Discord keeps the channel; we delete if empty otherwise just leave the recipient).
+      // Closing a 1:1 DM hides it for the caller (Nova keeps the channel; we delete if empty otherwise just leave the recipient).
       if (!ch.ownerId || ch.ownerId === req.user!.id) {
         await prisma.channelRecipient.deleteMany({ where: { channelId: ch.id, userId: req.user!.id } });
         await prisma.channel.delete({ where: { id: ch.id } }).catch(() => null);

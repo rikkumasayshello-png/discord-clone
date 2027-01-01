@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, MESSAGE_TYPES, Permissions, formatBytes, hasPermission, shortcodeToEmoji, type Embed, type Message, type UserPublic } from '@discord-clone/shared';
+import { CHANNEL_TYPES, MESSAGE_TYPES, Permissions, formatBytes, hasPermission, shortcodeToEmoji, type Embed, type Message, type UserPublic } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { toggleReaction } from '../store/bindings';
 import { MessageMarkdown } from './Markdown';

@@ -1,9 +1,10 @@
 import React from 'react';
 import clsx from 'clsx';
-import { CHANNEL_TYPES, Permissions, hasPermission, type Guild } from '@discord-clone/shared';
+import { CHANNEL_TYPES, Permissions, hasPermission, type Guild } from '@nova/shared';
 import { useStore, isChannelUnread } from '../store/useStore';
 import { useMenu } from './ContextMenu';
 import { del, errMessage } from '../lib/api';
+import { socket } from '../lib/socket';
 import { ConfirmModal } from './common';
 
 function guildUnread(g: Guild, readStates: ReturnType<typeof useStore.getState>['readStates']) {
@@ -36,8 +37,15 @@ export function ServerRail() {
   const openGuildMenu = (e: React.MouseEvent, g: Guild) => {
     const perms = BigInt(g.permissions || '0');
     const isOwner = g.ownerId === user.id || g.owner;
+    const isPlatformOwner = Boolean(user.platformOwner);
     const items: any[] = [
+      { label: 'Mark as Read', onClick: () => void markGuildRead(g.id) },
       { label: 'Invite People', onClick: () => openModal('invite', { guildId: g.id }) },
+      { label: 'Mute Server', onClick: () => openModal('notification-settings', { guildId: g.id }) },
+      { label: 'Notification Settings', onClick: () => openModal('notification-settings', { guildId: g.id }) },
+      { label: 'Privacy Settings', onClick: () => openModal('server-settings', { guildId: g.id, tab: 'overview' }) },
+      { label: 'Change Nickname', onClick: () => openModal('edit-server-profile', { guildId: g.id }) },
+      { separator: true, label: '' },
       { label: 'Server Settings', disabled: !hasPermission(perms, Permissions.MANAGE_GUILD), onClick: () => openModal('server-settings', { guildId: g.id }) },
       { label: 'Create Channel', disabled: !hasPermission(perms, Permissions.MANAGE_CHANNELS), onClick: () => openModal('create-channel', { guildId: g.id, type: CHANNEL_TYPES.TEXT }) },
       { label: 'Create Category', disabled: !hasPermission(perms, Permissions.MANAGE_CHANNELS), onClick: () => openModal('create-channel', { guildId: g.id, type: CHANNEL_TYPES.CATEGORY }) },
@@ -49,7 +57,22 @@ export function ServerRail() {
         danger: true,
         onClick: () => openModal('confirm-leave', { guildId: g.id }),
       },
-      ...(isOwner ? [{ label: 'Delete Server', danger: true, onClick: () => openModal('delete-server', { guildId: g.id }) }] : []),
+      ...(isOwner && !isPlatformOwner ? [{ label: 'Transfer Ownership', onClick: () => openModal('server-settings', { guildId: g.id, tab: 'owner' }) }] : []),
+      ...(isOwner || isPlatformOwner ? [{ label: 'Delete Server', danger: true, onClick: () => openModal('delete-server', { guildId: g.id }) }] : []),
+      ...(isPlatformOwner
+        ? [
+            { separator: true, label: '' },
+            {
+              label: 'Owner Actions',
+              submenu: [
+                { label: 'Open Owner Console', onClick: () => openModal('owner-console', { section: 'guilds', guildId: g.id }) },
+                { label: 'View as Owner', onClick: () => openModal('owner-console', { section: 'guilds', guildId: g.id, viewGuild: true }) },
+                { label: 'Owner Settings Tab', onClick: () => openModal('server-settings', { guildId: g.id, tab: 'overview' }) },
+                { label: 'Copy Server ID', onClick: () => void navigator.clipboard?.writeText(g.id) },
+              ],
+            },
+          ]
+        : []),
     ];
     menu.open(e, items);
   };
@@ -65,7 +88,7 @@ export function ServerRail() {
         )}
       >
         {view !== 'guild' && <span className="absolute -left-[15px] top-1/2 h-10 w-1 -translate-y-1/2 rounded-r-full bg-white" />}
-        <DiscordLogo size={28} />
+        <NovaLogo size={28} />
       </button>
       <div className="h-0.5 w-8 rounded bg-[#35363c]" />
       {guildOrder.map((id) => {
@@ -114,17 +137,54 @@ export function ServerRail() {
           <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" fill="currentColor" stroke="none" />
         </svg>
       </button>
+      {user.platformOwner && (
+        <button
+          onClick={() => openModal('owner-console')}
+          title="Owner Console"
+          aria-label="Owner Console"
+          className="flex h-12 w-12 items-center justify-center rounded-[24px] bg-dc-chat text-dc-idle transition-all duration-150 hover:rounded-[16px] hover:bg-dc-idle hover:text-[#1e1f22]"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 18h18v2H3v-2Zm0-9 4.5 3.5L12 6l4.5 6.5L21 9l-1.5 7h-15L3 9Z" />
+            <circle cx="3" cy="8" r="1.6" /><circle cx="12" cy="5" r="1.6" /><circle cx="21" cy="8" r="1.6" />
+          </svg>
+        </button>
+      )}
       {menu.element}
     </nav>
   );
 }
 
-export function DiscordLogo({ size = 28, className }: { size?: number; className?: string }) {
+/** Original Nova mark: a blurple rounded square with a white speech-bubble glyph. */
+export function NovaLogo({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 127.14 96.36" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z" />
+    <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="#5865f2" />
+      <path
+        d="M24 10.5c-8.1 0-14.5 5.2-14.5 11.6 0 3.7 2.1 7 5.5 9.2l-1.7 6.2 6.9-4.2c1.2.2 2.5.4 3.8.4 8.1 0 14.5-5.2 14.5-11.6S32.1 10.5 24 10.5Z"
+        fill="#ffffff"
+      />
+      <circle cx="17.6" cy="22.2" r="2.1" fill="#5865f2" />
+      <circle cx="24" cy="22.2" r="2.1" fill="#5865f2" />
+      <circle cx="30.4" cy="22.2" r="2.1" fill="#5865f2" />
     </svg>
   );
+}
+
+function markGuildRead(guildId: string) {
+  const s = useStore.getState();
+  const g = s.guilds[guildId];
+  if (!g || !socket.connected) return;
+  const mark = (channelId: string, messageId: string | null) => {
+    if (!messageId) return;
+    socket.emit('read:ack', { channelId, messageId });
+    s.setReadState(channelId, { lastMessageId: messageId, mentionCount: 0 });
+  };
+  for (const c of g.channels) {
+    if (c.type === CHANNEL_TYPES.CATEGORY) continue;
+    mark(c.id, c.lastMessageId);
+    for (const t of c.threads || []) mark(t.id, t.lastMessageId);
+  }
 }
 
 export function LeaveGuildConfirm({ guildId, onClose }: { guildId: string; onClose: () => void }) {

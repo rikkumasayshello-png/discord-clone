@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
-import { MESSAGE_GROUP_WINDOW_MS, type Message } from '@discord-clone/shared';
+import { MESSAGE_GROUP_WINDOW_MS, type Message } from '@nova/shared';
 import { useStore } from '../store/useStore';
 import { api, errMessage } from '../lib/api';
 import { markChannelRead, loadOlderMessages } from '../store/bindings';

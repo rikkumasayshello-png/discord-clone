@@ -15,12 +15,16 @@ export interface UserPublic {
   system: boolean;
   badges: string[];
   nitro: boolean;
+  /** Platform owner tier (PLATFORM_OWNER). Outranks server owners and roles. */
+  platformOwner?: boolean;
   createdAt: string;
   /** Anonymous presence stub for privacy. */
   premiumType?: number;
 }
 
 export interface OwnUser extends UserPublic {
+  platformOwner?: boolean;
+  mustChangePassword?: boolean;
   email: string;
   verified: boolean;
   mfaEnabled: boolean;
@@ -226,6 +230,8 @@ export interface Guild {
   splash: string | null;
   description: string | null;
   ownerId: string;
+  /** True when the signed-in user is the platform-level owner (PLATFORM_OWNER tier). */
+  platformOwner?: boolean;
   systemChannelId: string | null;
   rulesChannelId: string | null;
   afkChannelId: string | null;

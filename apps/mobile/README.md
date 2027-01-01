@@ -1,10 +1,10 @@
-# Discord Clone — Mobile (Capacitor)
+# Nova Clone — Mobile (Capacitor)
 
-This workspace wraps the web build (`apps/web/dist`) into native iOS and Android shells with [Capacitor](https://capacitorjs.com/). The UI is identical to the web app, with Discord-style dark chrome for the status bar, splash screen, keyboard and push presentation options.
+This workspace wraps the web build (`apps/web/dist`) into native iOS and Android shells with [Capacitor](https://capacitorjs.com/). The UI is identical to the web app, with Nova-style dark chrome for the status bar, splash screen, keyboard and push presentation options.
 
 ## Files
 
-- `capacitor.config.ts` — app id `gg.discordclone.app`, app name `Discord`, `webDir: ../web/dist`, dark theme colors, StatusBar/Keyboard/SplashScreen/PushNotifications plugin options.
+- `capacitor.config.ts` — app id `gg.novaclone.app`, app name `Nova`, `webDir: ../web/dist`, dark theme colors, StatusBar/Keyboard/SplashScreen/PushNotifications plugin options.
 - `package.json` — Capacitor core/CLI plus the Android/iOS platforms and plugins (`app`, `camera`, `device`, `filesystem`, `haptics`, `keyboard`, `network`, `preferences`, `push-notifications`, `share`, `splash-screen`, `status-bar`).
 
 ## Build and run
