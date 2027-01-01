@@ -90,19 +90,19 @@ export function OwnerConsole({ data, onClose }: { data: { section?: Section; gui
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </header>
-      <div className="flex min-h-0 flex-1">
-        <nav className="dc-scroll-thin w-52 shrink-0 overflow-y-auto border-r border-black/30 bg-[#2b2d31] p-3" aria-label="Owner console sections">
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <nav className="dc-scroll-thin flex shrink-0 gap-1 overflow-x-auto border-b border-black/30 bg-[#2b2d31] p-2 md:block md:w-52 md:overflow-y-auto md:border-b-0 md:border-r md:p-3" aria-label="Owner console sections">
           {SECTIONS.map((s) => (
             <button
               key={s.key}
               onClick={() => setSection(s.key)}
-              className={clsx('mb-0.5 block w-full rounded px-3 py-2 text-left text-sm font-medium', section === s.key ? 'bg-dc-channelActive text-dc-header' : 'text-dc-textMuted hover:bg-dc-channelHover hover:text-dc-text')}
+              className={clsx('shrink-0 whitespace-nowrap rounded px-3 py-2 text-left text-sm font-medium md:mb-0.5 md:block md:w-full', section === s.key ? 'bg-dc-channelActive text-dc-header' : 'text-dc-textMuted hover:bg-dc-channelHover hover:text-dc-text')}
             >
               {s.label}
             </button>
           ))}
         </nav>
-        <main className="dc-scroll-thin min-h-0 flex-1 overflow-y-auto p-5 sm:p-8">
+        <main className="dc-scroll-thin min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-8">
           <div className="mx-auto max-w-[980px]">
             {section === 'overview' && <Overview />}
             {section === 'users' && <Users withReauth={withReauth} />}

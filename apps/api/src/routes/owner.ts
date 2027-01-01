@@ -93,7 +93,7 @@ router.get(
         liveSessions: sessions,
         platformBans: bans,
         voiceConnected,
-        uptimeSeconds: Math.floor((Date.now() - (process.uptime() * 1000)) / 1000),
+        uptimeSeconds: Math.floor(process.uptime()),
         startedAt: new Date(startedAt).toISOString(),
         memoryMb: Math.round(process.memoryUsage().rss / 1048576),
         node: process.version,
