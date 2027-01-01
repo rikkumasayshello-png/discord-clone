@@ -274,7 +274,7 @@ function Users({ withReauth }: { withReauth: (run: (token: string) => Promise<vo
           <div className="flex justify-center py-6"><Spinner /></div>
         ) : (
           <div className="dc-scroll-thin max-h-[62vh] overflow-auto">
-            <table className="w-full border-collapse">
+            <table className="w-full min-w-[720px] border-collapse">
               <thead>
                 <tr className="border-b border-dc-divider">
                   <Th>User</Th>
@@ -425,7 +425,7 @@ function Servers({ withReauth, initialGuildId, onClose }: { withReauth: (run: (t
           <div className="text-sm text-dc-textMuted">No servers found.</div>
         ) : (
           <div className="dc-scroll-thin max-h-[58vh] overflow-auto">
-            <table className="w-full border-collapse">
+            <table className="w-full min-w-[680px] border-collapse">
               <thead>
                 <tr className="border-b border-dc-divider">
                   <Th>Server</Th>

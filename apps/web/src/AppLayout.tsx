@@ -92,8 +92,8 @@ export function AppLayout() {
 
       {/* Phone drawer */}
       {mobileNavOpen && (
-        <div className="fixed inset-0 z-[70] flex md:hidden" onMouseDown={(e) => { if (e.target === e.currentTarget) setMobileNavOpen(false); }}>
-          <div className="absolute inset-0 bg-black/60" />
+        <div className="fixed inset-0 z-[70] flex md:hidden">
+          <div className="absolute inset-0 bg-black/60" onMouseDown={() => setMobileNavOpen(false)} />
           <div className="relative flex h-full max-w-[85vw] shadow-dc-elevation-high animate-dc-slide-in">{sidebars}</div>
         </div>
       )}
