@@ -2,7 +2,7 @@
 
 Nova is a full-stack, real-time community chat app for desktop web and mobile (Capacitor), built as a feature-complete alternative to mainstream chat apps.
 
-**Live app:** <https://discord-clone-t9br.onrender.com> (Render free plan; the first request after a pause can take about a minute to wake the service).
+**Live app:** <https://novacord.com> (Render free plan; the first request after a pause can take about a minute to wake the service).
 
 It ships:
 
